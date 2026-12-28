@@ -1,0 +1,5 @@
+# Reload the Route 1 save. The second party slot and bag must persist.
+wait 550
+a 6 70 6
+wait 120
+@ continued d163=2 d164=176 d165=165 d31e=4 d31f=9 d18c=8 d355=193

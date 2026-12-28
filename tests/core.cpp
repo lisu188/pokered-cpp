@@ -1,0 +1,209 @@
+#include "red/game.hpp"
+#include "red/save.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <stdexcept>
+
+using namespace red;
+namespace fs = std::filesystem;
+namespace {
+void require(bool ok, const char* message) {
+    if (!ok) throw std::runtime_error(message);
+}
+
+template<class Action>
+void mustFail(Action action, const char* reason) {
+    try { action(); } catch (const std::exception&) { return; }
+    throw std::runtime_error(reason);
+}
+
+void arithmetic() {
+    Registers r;
+    for (int a = 0; a < 256; ++a) {
+        for (int b = 0; b < 256; ++b) {
+            for (int c = 0; c <= 1; ++c) {
+                r.a = Byte(a);
+                r.f = c ? 16 : 0;
+                r.add(Byte(b), true);
+                const int sum = a + b + c;
+                require(r.a == Byte(sum) && r.zero() == !(sum & 255) && r.carry() == (sum >= 256)
+                        && bool(r.f & 32) == bool((sum ^ a ^ b) & 16) && !(r.f & 0x4f), "ADC");
+                r.a = Byte(a);
+                r.f = c ? 16 : 0;
+                r.sub(Byte(b), true);
+                const int diff = a - b - c;
+                require(r.a == Byte(diff) && r.zero() == !(diff & 255) && r.carry() == (diff < 0)
+                        && bool(r.f & 32) == bool((diff ^ a ^ b) & 16) && (r.f & 0x4f) == 64, "SBC");
+            }
+        }
+        require(r.rrc(r.rlc(Byte(a))) == a, "rotate");
+        require(r.swap(r.swap(Byte(a))) == a, "swap");
+    }
+    const auto bcd = [](int v) { return Byte((v / 10) * 16 + v % 10); };
+    for (int a = 0; a < 100; ++a) for (int b = 0; b < 100; ++b) {
+        r.a = bcd(a);
+        r.add(bcd(b));
+        r.decimalAdjust();
+        require(r.a == bcd((a + b) % 100) && r.carry() == (a + b >= 100), "money addition");
+        r.a = bcd(a);
+        r.sub(bcd(b));
+        r.decimalAdjust();
+        require(r.a == bcd((a - b + 100) % 100) && r.carry() == (a < b), "money subtraction");
+    }
+    r.af(0xffff);
+    require(r.af() == 0xfff0, "flags mask");
+    r.sp = 0xfffc;
+    require(r.offsetSP(0xfc) == 0xfff8 && r.f == 0x30, "signed stack displacement");
+}
+
+void graphics() {
+    Display lcd;
+    lcd.background = 0xe4;
+    lcd.object0 = 0xe4;
+    lcd.object1 = 0x1b;
+    lcd.setControl(0xe3);
+    lcd.windowY = 1;
+    lcd.windowX = 7;
+    lcd.tiles[0x1800] = 0xff;
+    lcd.tiles[0xff0] = 0x80;
+    lcd.tiles[0x1c00] = 1;
+    lcd.tiles[0x1011] = 0xff;
+    lcd.renderLine(0);
+    require(lcd.frame[0] == 1 && lcd.frame[1] == 0, "signed background tile");
+    lcd.renderLine(1);
+    require(lcd.frame[160] == 2, "window origin");
+    lcd.setControl(0xc3);
+    lcd.objects[0] = 16;
+    lcd.objects[1] = 8;
+    lcd.objects[2] = 2;
+    lcd.objects[3] = 0x80;
+    lcd.tiles[0x20] = lcd.tiles[0x21] = 0xff;
+    lcd.renderLine(0);
+    require(lcd.frame[0] == 1 && lcd.frame[1] == 3, "object priority");
+    lcd.objects[3] = 0x30;
+    lcd.tiles[0x20] = 1;
+    lcd.tiles[0x21] = 0;
+    lcd.renderLine(0);
+    require(lcd.frame[0] == 2 && lcd.frame[1] == 0, "object flip and palette");
+    lcd.setControl(0);
+    require(!lcd.advance(dotsPerFrame) && lcd.ly() == 0, "LCD off");
+    lcd.setControl(0x91);
+    require(lcd.mode() == 2 && !lcd.advance(80) && lcd.mode() == 3, "OAM to VRAM");
+    require(!lcd.advance(172) && lcd.mode() == 0, "HBlank");
+    require(lcd.advance(lcd.untilVBlank()) && lcd.ly() == 144 && lcd.mode() == 1, "VBlank");
+    lcd.advance(4568);
+    require(lcd.ly() == 0 && lcd.mode() == 2, "frame wrap");
+}
+
+void bus() {
+    auto data = std::make_unique<Data>();
+    (*data)[2 * bankSize + 1] = 0x67;
+    const Program p{*data, {}, nullptr};
+    Game g(p);
+    g.write(0x2000, 0);
+    require(g.bank == 1, "bank zero mapping");
+    g.write(0x2000, 2);
+    require(g.read(0x4001) == 0x67, "ROM mapping");
+    g.write(0xa000, 3);
+    g.write(0, 10);
+    require(g.read(0xa000) == 255, "disabled RAM write");
+    for (Byte i = 0; i < 4; ++i) { g.write(0x4000, i); g.write(0xa010, Byte(i + 10)); }
+    for (Byte i = 0; i < 4; ++i) { g.write(0x4000, i); require(g.read(0xa010) == i + 10, "save bank"); }
+    g.write(0xc300, 33);
+    require(g.read(0xe300) == 33, "echo RAM");
+    g.write(0xff46, 0xc3);
+    require(g.read(0xfe00) == 33, "sprite DMA");
+    g.r.sp = 0xdffe;
+    g.push(0x3619);
+    require(g.read(0xdffc) == 0x19 && g.pop() == 0x3619 && g.r.sp == 0xdffe, "call stack");
+    for (int keys = 0; keys < 256; ++keys) {
+        g.keys = Byte(keys);
+        g.write(0xff00, 0x20);
+        require(g.read(0xff00) == (0xef ^ (keys >> 4)), "direction port");
+        g.write(0xff00, 0x10);
+        require(g.read(0xff00) == (0xdf ^ (keys & 15)), "button port");
+        g.write(0xff00, 0x30);
+        require(g.read(0xff00) == 0xff, "DMG detection");
+    }
+    g.write(0xff04, 0x55);
+    g.advance(256);
+    require(g.read(0xff04) == 1, "divider");
+    g.write(0xff02, 0x81);
+    g.advance(4096);
+    require(g.read(0xff01) == 0xff && (g.interrupts & 8), "disconnected cable");
+    g.write(0xff05, 0xff);
+    g.write(0xff06, 0x33);
+    g.write(0xff07, 5);
+    g.advance(16);
+    require(g.read(0xff05) == 0x33 && (g.interrupts & 4), "timer overflow");
+    g.pc = 0xc000;
+    mustFail([&] { g.dispatch(); }, "Execution of untranslatable RAM was accepted");
+}
+
+void playback() {
+    Audio a;
+    a.write(0xff26, 0x80);
+    a.write(0xff24, 0x77);
+    a.write(0xff25, 1);
+    a.write(0xff11, 0x80);
+    a.write(0xff12, 0xb0);
+    a.write(0xff14, 0x84);
+    require((a.read(0xff26) & 1) != 0, "pulse trigger");
+    a.advance(frequency / 8);
+    require(a.samples().size() == Audio::sampleRate / 4, "audio clock");
+    bool nonzero = false;
+    for (std::size_t i = 0; i < a.samples().size(); i += 2) {
+        require(a.samples()[i] == 0, "audio pan");
+        nonzero |= a.samples()[i + 1] != 0;
+    }
+    require(nonzero, "no pulse output");
+    a.write(0xff12, 0);
+    require(!(a.read(0xff26) & 1), "DAC disable");
+    a.write(0xff30, 0x37);
+    a.write(0xff26, 0);
+    require(a.read(0xff30) == 0x37 && a.read(0xff24) == 0, "power cycle");
+}
+
+void saves() {
+    const auto dir = fs::temp_directory_path() /
+        ("red-test-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    require(fs::create_directory(dir), "test directory");
+    const auto path = dir / "test.sav";
+    Save initial = readSave(path);
+    require(erased(initial) && !fs::exists(path), "blank save");
+    initial[0x2599] = 0x50;
+    initial[0x3523] = mainChecksum(initial);
+    writeSave(path, initial);
+    require(readSave(path) == initial, "save round trip");
+    Save changed = initial;
+    changed[0x2601] ^= 0x80;
+    mustFail([&] { writeSave(path, changed); }, "accepted bad checksum");
+    require(readSave(path) == initial, "failed save altered old file");
+    changed[0x3523] = mainChecksum(changed);
+    writeSave(path, changed);
+    require(readSave(path) == changed && readSave(dir / "test.sav.bak") == initial, "backup");
+    std::ofstream(path, std::ios::binary).put('x');
+    mustFail([&] { writeSave(path, changed); }, "overwrote a malformed save");
+    require(fs::file_size(path) == 1, "corrupt save lost");
+    fs::remove(path);
+    fs::remove(dir / "test.sav.bak");
+    fs::remove(dir);
+}
+} // namespace
+
+int main() try {
+    arithmetic();
+    graphics();
+    bus();
+    playback();
+    saves();
+    std::cout << "Arithmetic, graphics, bus, playback and saves passed.\n";
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

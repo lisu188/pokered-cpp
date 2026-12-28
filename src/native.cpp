@@ -1,0 +1,67 @@
+#include "red/routines.hpp"
+
+namespace red {
+// Named C++ routines replace frequently executed sequences. Bound each fast
+// path to a single uninterrupted time interval. The generated version handles
+// interrupt boundaries and doubles as an independent differential test.
+bool Game::nativeRoutine(Word& next) {
+    switch (pc) {
+    case 0x0c15: return routines::passable(*this, next);
+    case 0x0e65: case 0x0e6f: case 0x0e79: case 0x0e85:
+        return routines::scrollMap(*this, next);
+    case 0x2b7f: return routines::countBits(*this, next);
+    case 0x366b: return routines::divideBytes(*this, next);
+    case 0x3a7d: case 0x3a87: return routines::addStrides(*this, next);
+    case 0x3df9: return routines::healthColor(*this, next);
+    case 0x4000: return bank == 3 && routines::joypad(*this, next);
+    case 0x464f: return bank == 15 && routines::opponentParty(*this, next);
+    case 0x4df1: return bank == 6 && routines::playTime(*this, next);
+    case 0x4e04: return bank == 3 && routines::addItem(*this, next);
+    case 0x4e36: return bank == 6 && routines::inputCountdown(*this, next);
+    case 0x6449: return bank == 15 && routines::typeEffectiveness(*this, next);
+    case 0x6e19: return bank == 15 && routines::badgeBoosts(*this, next);
+    case 0x7669: return bank == 3 && routines::flags(*this, next);
+    case 0x7856: case 0x7858: return bank == 28 && routines::checksum(*this, next);
+    case 0x78a8: return bank == 3 && routines::bagQuantity(*this, next);
+    case 0x7d41: return bank == 13 && routines::multiply(*this, next);
+    default: break;
+    }
+    if (pc == 0x015f && canBatch(328)) {
+        // ReadJoypad combines two active-low ports into the game's bit order.
+        high[0x78] = keys;
+        r.b = keys & 0xf0;
+        r.c = 0;
+        r.a = 0x30;
+        r.f = Registers::z(keys);
+        write(0xff00, r.a);
+        next = ret(328);
+        return true;
+    }
+    if (pc == 0x7a8f && bank == 4 && canBatch(104)) {
+        // Random_ samples the divider twice. The addition carries into the
+        // subtraction, so this is not equivalent to a host random generator.
+        advance(8);
+        r.b = hi(divider_);
+        r.a = high[0x53];
+        r.add(r.b, true);
+        high[0x53] = r.a;
+        advance(44);
+        r.b = hi(divider_);
+        r.a = high[0x54];
+        r.sub(r.b, true);
+        high[0x54] = r.a;
+        next = ret(52);
+        return true;
+    }
+    if (pc == 0xff80 && canBatch(680)) {
+        // OAM transfer and the original high-RAM wait loop.
+        advance(20);
+        write(0xff46, 0xc3);
+        r.a = 0;
+        r.f = Byte(Registers::Z | Registers::N | (r.f & Registers::C));
+        next = ret(660);
+        return true;
+    }
+    return false;
+}
+} // namespace red

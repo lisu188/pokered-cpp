@@ -1,0 +1,83 @@
+# button   hold   [repeat  release]
+# English Red, blank battery, fixed time from power-on. A marker samples
+# state and the latest complete LCD frame. Input is delivered only by JOYP.
+wait 60
+@ copyright
+wait 365
+@ logo
+wait 125
+a 6 19 6
+@ title
+a 6 9 6
+@ main_menu
+a 6 42 6
+@ speech
+wait 120
+b 6 100 6
+@ name
+down 5
+wait 14
+a 6
+wait 8
+b 6 64 6
+@ rival_name
+down 5
+wait 14
+a 6
+wait 8
+b 6 85 6
+wait 150
+@ bedroom
+right 20
+wait 18
+up 86
+wait 20
+right 80
+wait 140
+@ downstairs
+down 74
+wait 24
+left 74
+wait 24
+down 60
+wait 150
+@ pallet
+right 74
+wait 24
+up 106
+wait 160
+@ oak
+b 6 245 6
+@ lab
+right 18
+wait 22
+a 4 22 6
+@ charmander
+a 4 28 6
+@ received
+b 6 140 6
+@ party
+down 112
+wait 80
+@ challenge
+b 6 140 6
+@ fight
+a 6 100 6
+@ rounds
+a 6 300 6
+wait 60
+@ result
+down 99
+wait 144
+@ outside
+start 6
+wait 44
+@ menu
+down 5 3 15
+@ save_menu
+a 6
+wait 140
+@ save_prompt
+a 6 36 6
+wait 120
+@ saved

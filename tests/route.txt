@@ -1,0 +1,285 @@
+# Continue outside the lab, deliver the parcel, obtain the Pokedex,
+# heal at the Center, buy ten balls, catch Rattata, and save again.
+wait 550
+a 6 70 6
+wait 120
+left 42
+wait 22
+up 154
+wait 22
+right 10
+wait 22
+up 42
+wait 22
+up 70
+wait 42
+left 26
+wait 22
+up 106
+wait 22
+right 58
+wait 22
+up 58
+wait 22
+left 42
+wait 22
+up 90
+wait 22
+right 74
+wait 22
+right 10
+wait 22
+up 186
+wait 22
+wait 120
+a 5 160 7
+wait 40
+up 90
+wait 22
+wait 100
+a 5 48 7
+up 90
+wait 22
+left 74
+wait 22
+up 26
+wait 22
+wait 100
+up 128
+wait 30
+left 10
+wait 22
+up 122
+wait 22
+right 154
+wait 22
+right 10
+wait 22
+up 20
+wait 180
+b 5 80 7
+@ parcel d31d=1 d31e=70 d31f=1
+down 25
+wait 18
+right 18
+wait 14
+down 55
+wait 160
+down 90
+wait 22
+left 154
+wait 22
+left 10
+wait 22
+down 58
+wait 22
+right 10
+wait 22
+down 74
+wait 22
+wait 22
+down 40
+wait 26
+down 26
+wait 22
+right 58
+wait 22
+down 154
+wait 22
+wait 200
+a 5 200 7
+wait 24
+down 74
+wait 22
+a 5 200 7
+wait 20
+down 10
+wait 22
+left 74
+wait 22
+down 122
+wait 22
+down 10
+wait 22
+right 42
+wait 22
+down 26
+wait 22
+left 58
+wait 22
+down 106
+wait 22
+right 26
+wait 22
+down 58
+wait 22
+down 60
+wait 24
+down 58
+wait 22
+left 10
+wait 22
+down 74
+wait 22
+right 42
+wait 22
+up 20
+wait 160
+up 110
+wait 20
+up 14
+wait 20
+a 5
+b 5 335 7
+wait 100
+@ pokedex d31d=0 d747=1
+down 165
+wait 160
+start 6
+wait 40
+up 5 2 12
+a 5
+wait 70
+left 5
+wait 14
+down 5
+wait 14
+right 5
+wait 14
+down 5
+wait 14
+right 5
+wait 14
+b 5 6 7
+wait 70
+left 42
+wait 22
+up 154
+wait 22
+right 10
+wait 22
+up 42
+wait 22
+up 70
+wait 38
+up 58
+wait 22
+wait 150
+a 5 90 7
+wait 48
+up 58
+wait 22
+wait 80
+a 5 57 7
+wait 60
+up 58
+wait 22
+left 26
+wait 22
+up 58
+wait 22
+right 58
+wait 22
+up 58
+wait 22
+left 42
+wait 22
+up 90
+wait 22
+right 74
+wait 22
+wait 130
+a 5 200 7
+wait 52
+up 186
+wait 22
+left 58
+wait 22
+up 42
+wait 22
+wait 100
+up 128
+wait 28
+left 10
+wait 22
+up 26
+wait 22
+right 58
+wait 22
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+@ healed d16d=25
+down 88
+wait 130
+right 90
+wait 22
+up 90
+wait 22
+up 20
+wait 156
+up 28
+wait 15
+left 24
+wait 16
+a 6 4 14
+wait 80
+a 5
+wait 48
+up 5 9 12
+a 5 12 12
+b 5 30 7
+wait 50
+@ bought d31e=4 d31f=10
+right 16
+wait 24
+down 66
+wait 155
+down 90
+wait 22
+left 154
+wait 22
+left 10
+wait 22
+down 58
+wait 22
+right 10
+wait 22
+down 74
+wait 22
+down 60
+wait 26
+down 10
+wait 22
+right 58
+wait 22
+down 74
+wait 22
+up 42
+wait 22
+down 138
+wait 22
+wait 500
+a 6
+wait 330
+down 6
+wait 21
+a 6
+wait 49
+wait 3
+a 6
+wait 550
+b 5 104 7
+wait 65
+@ caught d163=2 d165=165 d31f=9
+start 6
+wait 50
+down 5 4 14
+a 6
+wait 140
+a 6 40 6
+wait 120
+@ saved d163=2 d165=165 d31f=9

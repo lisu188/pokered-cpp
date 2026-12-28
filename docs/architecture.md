@@ -1,0 +1,100 @@
+# How the translation works
+
+## What runs
+
+The input is one specific English Red cartridge. A Python build step decodes
+the mapped instructions into C++20. Each bank compiles into the game.
+Generated C++ uses named functions, direct arithmetic, control transfers,
+memory operations and resumable addresses. It retains the original register
+and flag conventions because callers depend on them. The hot path has no
+instruction-byte reader or runtime opcode interpreter.
+
+The program is a static recompilation with hand-written C++ replacements.
+It is intentionally close to the source machine. Expect low-level generated
+functions in addition to the readable gameplay routines.
+
+## Reproducing the translation
+
+After configuring CMake with `RED_ROM`, run
+`cmake --build build --target translate`. Files go under
+`build/translated/`. For a translation without CMake, use Python 3.10+.
+
+```sh
+python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.tsv --out build/translated
+```
+
+- `bank00.cpp` through `bank63.cpp` contain the 64 ROM banks. Filenames use
+  decimal indices. Addresses, bank labels and function names use hexadecimal.
+- `bank64.cpp` contains the ten-byte transfer routine executed in high RAM.
+- `assets.cpp` holds private data and the compiled function table. The
+  generator removes mapped instruction bytes except for narrowly identified
+  data reads that overlap code. The source of the high-RAM copy remains data.
+- `translation.txt` records the input fingerprint and checks performed.
+
+## Address map
+
+[layout/red.tsv](../layout/red.tsv) contains a bank number, start,
+exclusive end and symbol for each region. The label is for humans.
+Addresses and region boundaries drive the build.
+
+The map uses the English Red layout in
+[lisu188/pokered](https://github.com/lisu188/pokered/tree/380c771158ab9801c85dd740d8e8e3b1f548e1fc),
+a fork of the [pret disassembly](https://github.com/pret/pokered).
+For this port the
+instruction boundaries were identified with an instrumented RGBDS assembly
+of a matching local checkout. The assembled Red image was compared to the
+entire input file. This repository uses the resulting address metadata and
+symbol names. Neither the disassembly nor RGBDS is needed to build.
+
+The 2,970 mapped regions contain 57,061 instruction entries covering
+119,006 bytes, including the high-RAM region. The build decoder rejects
+split instructions and unknown direct targets. [validate_flow.py](../tools/validate_flow.py)
+also checks sequential execution and known tables of indirect calls, including
+map scripts, item actions, battle effects and in-text commands. This is a
+static check. It cannot prove a particular gameplay route reached every
+target. A transfer to an unmapped address produces a diagnostic with the
+bank, PC, registers and game state.
+
+## Where to make changes
+
+| File | Responsibility |
+| --- | --- |
+| [tools/sm83.py](../tools/sm83.py) | Decode each instruction at build time and emit C++ expressions |
+| [tools/translate.py](../tools/translate.py) | Layout validation, scheduling boundaries, function dispatch, and private data generation |
+| [src/game.cpp](../src/game.cpp) | Registers, memory banks, interrupts, timer, and time progression |
+| [src/native.cpp](../src/native.cpp) | Select handwritten implementations by call address |
+| [src/overworld.cpp](../src/overworld.cpp) | Player inputs, passability, map scrolling, flags, and play time |
+| [src/battle.cpp](../src/battle.cpp) | Opponent party, HP bar, type matchups, and badge boosts |
+| [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC |
+| [src/math.cpp](../src/math.cpp) | Arithmetic helpers and battery checksum |
+| [src/display.cpp](../src/display.cpp) | Background, window, sprites, palette changes, and LCD timing |
+| [src/audio.cpp](../src/audio.cpp) | Pulse, wave and noise voices, mixer and PCM output |
+| [src/save.cpp](../src/save.cpp) | Validate, stage, back up, and replace battery files |
+| [src/main.cpp](../src/main.cpp) | SDL3 events, pixel scaling, controls, sound output and pacing |
+
+The generated program can resume after any instruction. A handwritten
+routine is allowed to batch work only when it can finish before the next
+scheduler deadline and relevant interrupt. If it declines, control resumes
+in the generated implementation. A replacement must preserve registers,
+flags, memory side effects, the stack, return address and elapsed clocks.
+Add cases to [tests/routines.cpp](../tests/routines.cpp) when adding one.
+
+The display is a 160 by 144 shade buffer. The desktop scales by whole
+pixels and centers the result. The application advances by 70,224 clocks
+per host game frame at 4,194,304 clocks per second. The independent
+comparison uses clock timestamps because disabling and restarting the
+LCD can change where another implementation returns a frame.
+
+A battery contains four 8 KiB banks. Some of that storage is used as
+scratch space. The translator marks completed in-game writes at
+`1c:7847` and explicit erasure at `1c:7b8e`. Only these snapshots go to the
+desktop save writer. Closing during a normal frame does not autosave.
+
+## Limits
+
+The runtime models the subset of Game Boy behavior this game needs.
+It has no cable peer or SGB host. Timing, sound quality and edge cases that
+depend on unusual hardware behavior may differ. The plain generated route
+and the handwritten route share the same video, sound and memory code.
+Their agreement alone does not establish hardware accuracy. The separate
+reference comparison is described in [Verification](verification.md).
