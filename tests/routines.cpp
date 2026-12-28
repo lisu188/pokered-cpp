@@ -48,6 +48,7 @@ void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentin
             a.af() != b.af() || a.bc() != b.bc() || a.de() != b.de() || a.hl() != b.hl() ||
             a.sp != b.sp || g.bank != expected.bank || g.ram != expected.ram ||
             g.high != expected.high || g.sram != expected.sram || g.now != expected.now ||
+            g.ramBank != expected.ramBank || g.ramEnabled != expected.ramEnabled ||
             g.display.objects != expected.display.objects || g.interrupts != expected.interrupts ||
             g.read(0xff00) != expected.read(0xff00) || g.read(0xff46) != expected.read(0xff46)) {
             std::ostringstream error;
@@ -68,6 +69,16 @@ void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentin
 
 int main() try {
     auto keep = [](Game&, int) {};
+    for (Word pc : {0x787b, 0x7a84, 0x7ab8, 0x7a7f, 0x7863, 0x7a4b}) {
+        compare(28, pc, 24, [pc](Game& g, int n) {
+            g.ramEnabled = true;
+            g.ramBank = Byte(2 + n % 2);
+            g.write(0xd5a0, Byte(n % 12 | (n >= 12 ? 0x80 : 0)));
+            g.write(0xda80, Byte(n % 21));
+            if (pc == 0x7ab8) g.r.hl(Word(0xcd3d + n));
+            if (pc == 0x7a7f) g.r.hl(Word(0xa000 + n % 6 * 0x462));
+        }, pc == 0x7a4b ? 0x7856 : sentinel);
+    }
     compare(15, 0x443d, 4096, [](Game& g, int n) {
         const bool enemy = n & 1;
         const Word at = enemy ? 0xcfe6 : 0xd015;

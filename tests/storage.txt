@@ -1,0 +1,80 @@
+# Deposit Rattata in Box 7, switch to Box 1 and withdraw Marowak.
+# Switch back to Box 7 and check the party and the stored Pokémon.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=64 d362=13 d361=4 d163=6 d5a0=134 da80=0 da81=255
+up 4
+wait 18
+a 6 5 20
+a 6
+wait 90
+a 5
+wait 70
+down 5
+wait 30
+a 6
+wait 122
+down 5
+wait 24
+a 6
+wait 87
+a 6
+wait 219
+b 5 5 7
+b 5
+wait 99
+@ deposit d163=5 d165=19 d168=131 d5a0=134 da80=1 da81=165 da96=165 da99=3
+up 4
+wait 18
+a 6 5 20
+a 6
+wait 90
+a 5
+wait 70
+down 5 3 20
+a 6
+wait 173
+a 6
+wait 210
+a 6
+wait 132
+a 6
+wait 350
+@ boxes d5a0=134 cd3d=1 cd43=1
+up 5 6 20
+a 6
+wait 550
+@ firstbox d5a0=128 da80=1 da81=145 da96=145 da99=55
+up 5 3 20
+a 6
+wait 110
+a 6
+wait 94
+a 6
+wait 173
+b 5 14 7
+b 5
+wait 134
+@ withdraw d163=6 d169=145 d247=145 d268=55 d249=134 da80=0 da81=255
+up 4
+wait 18
+a 6 5 20
+a 6
+wait 90
+a 5
+wait 70
+down 5 3 20
+a 6
+wait 173
+a 6
+wait 210
+a 6
+wait 132
+a 6
+wait 350
+down 5 6 20
+a 6
+wait 550
+@ stored d5a0=134 da80=1 da81=165 da96=165 da99=3 d163=6 d169=145 d247=145 d268=55 d249=134

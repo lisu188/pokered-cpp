@@ -1,5 +1,6 @@
-# Restart in Cerulean Cave. Check the full party and Mewtwo's level, HP and status.
+# Continue from the automatic save after a box change. Check the party
+# and the active box with the Pokémon deposited before switching boxes.
 wait 550
 a 6 70 6
 wait 120
-@ continued d35e=227 d362=27 d361=14 d5a2=1 d163=6 d164=75 d168=180 d169=131 d18c=56 d247=131 d249=47 d24b=64 d268=70 d356=255
+@ continued d35e=64 d362=13 d361=4 d5a2=1 d356=255 d163=6 d164=75 d165=19 d166=36 d167=180 d168=131 d169=145 d21b=131 d23c=70 d247=145 d249=134 d268=55 d5a0=134 da80=1 da81=165 da96=165 da99=3

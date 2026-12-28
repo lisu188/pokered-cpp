@@ -43,6 +43,10 @@ bool Game::nativeRoutine(Word& next) {
     case 0x7669: return bank == 3 && routines::flags(*this, next);
     case 0x7820: case 0x7839: return bank == 3 && routines::adjustAmount(*this, next);
     case 0x7856: case 0x7858: return bank == 28 && routines::checksum(*this, next);
+    case 0x7863: case 0x786b: return bank == 28 && routines::boxChecksums(*this, next);
+    case 0x787b: return bank == 28 && routines::boxLocation(*this, next);
+    case 0x7a4b: case 0x7a7f: return bank == 28 && routines::emptyBoxes(*this, next);
+    case 0x7a84: case 0x7ab8: return bank == 28 && routines::countBoxes(*this, next);
     case 0x78a8: return bank == 3 && routines::bagQuantity(*this, next);
     case 0x79a0: return bank == 3 && routines::npcDirections(*this, next);
     case 0x7a37: return bank == 4 && routines::clearVolatileStatus(*this, next);

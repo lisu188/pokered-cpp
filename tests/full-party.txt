@@ -1,0 +1,82 @@
+# Check the catch after a restart. Send the first overflow catch
+# to Box 1, use Dig and switch to Box 7, triggering the automatic save.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=227 d362=27 d361=14 d5a2=1 d163=6 d164=75 d168=180 d169=131 d18c=56 d247=131 d249=47 d24b=64 d268=70 d356=255
+left 10
+wait 22
+up 10
+wait 22
+down 10
+wait 22
+right 10
+wait 22
+left 10
+wait 22
+right 10
+wait 22
+left 10
+wait 22
+right 10
+wait 22
+b 5 71 7
+b 5
+wait 57
+down 5
+wait 24
+a 6
+wait 77
+down 5 13 23
+@ seventh d057=1 d163=6 cfe5=145 cff3=55 da80=0
+a 6
+wait 310
+b 5 97 7
+b 5
+wait 127
+b 5 35 7
+b 5
+wait 102
+@ inbox d057=0 d163=6 da80=1 da81=145 da96=145 da98=134 da99=55
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5 4 17
+a 6
+wait 66
+a 6
+wait 536
+@ dug d35e=3 d362=19 d361=18
+up 8
+wait 130
+right 26
+wait 22
+up 42
+wait 22
+right 122
+wait 22
+up 4
+wait 18
+a 6 5 20
+a 6
+wait 90
+a 5
+wait 70
+@ pc d35e=64 d362=13 d361=4 d5a0=0 da80=1
+down 5 3 20
+a 6
+wait 173
+a 6
+wait 210
+a 6
+wait 132
+a 6
+wait 350
+down 5 6 20
+a 6
+wait 550
+@ boxseven d35e=64 d5a0=134 da80=0 da81=255 d163=6

@@ -100,6 +100,7 @@ bank, PC, registers and game state.
 | [src/memory.cpp](../src/memory.cpp) | Block copies, fills, sprite clearing and screen rectangles |
 | [src/battle.cpp](../src/battle.cpp) | Parties, HP, potions, residual damage, type matchups, badges, critical hits, PP and status changes |
 | [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC, money arithmetic |
+| [src/storage.cpp](../src/storage.cpp) | Pokémon storage box selection, counts, initialization and checksums |
 | [src/math.cpp](../src/math.cpp) | Arithmetic helpers and battery checksum |
 | [src/display.cpp](../src/display.cpp) | Background, window, sprites, palette changes, and LCD timing |
 | [src/audio.cpp](../src/audio.cpp) | Pulse, wave and noise voices, mixer and PCM output |
@@ -134,6 +135,15 @@ A battery contains four 8 KiB banks. Some of that storage is used as
 scratch space. The translator marks completed in-game writes at
 `1c:7847` and explicit erasure at `1c:7b8e`. Only these snapshots go to the
 desktop save writer. Closing during a normal frame does not autosave.
+
+The active Pokémon box is held in work RAM. The two storage banks each
+hold six 1,122-byte boxes. Changing boxes moves the live list into the old
+slot, loads the new slot, clears its header and saves the active list
+separately. The menu therefore reads the active count from work RAM.
+Each bank has its own checksum and one more per box. Unused records
+still contribute to those checksums. The storage test exercises both
+directions for all twelve slots and checks every byte of the transferred
+records.
 
 ## Limits
 

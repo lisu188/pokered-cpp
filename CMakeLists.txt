@@ -15,7 +15,7 @@ option(RED_REFERENCE_TESTS "Compare with an independently installed PyBoy 2.9.1"
 add_library(red_core STATIC
     src/game.cpp src/display.cpp src/audio.cpp src/save.cpp src/native.cpp
     src/overworld.cpp src/battle.cpp src/inventory.cpp src/math.cpp
-    src/memory.cpp src/movement.cpp)
+    src/memory.cpp src/movement.cpp src/storage.cpp)
 target_include_directories(red_core PUBLIC include)
 if(MSVC)
     target_compile_options(red_core PRIVATE /W4 /permissive- /utf-8)
@@ -74,7 +74,7 @@ if(BUILD_TESTING)
     add_executable(red_routines tests/routines.cpp)
     target_link_libraries(red_routines PRIVATE red_program)
     add_test(NAME routine_equivalence COMMAND red_routines)
-    foreach(test IN ITEMS maps species)
+    foreach(test IN ITEMS maps species storage)
         add_executable(red_${test} tests/${test}.cpp)
         target_link_libraries(red_${test} PRIVATE red_program)
         add_test(NAME ${test} COMMAND red_${test})

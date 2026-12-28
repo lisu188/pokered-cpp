@@ -15,6 +15,7 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | `routine_equivalence` | Named C++ routines against generated code with the same initial state and return address |
 | `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks and the visible tilemap copied to VRAM. Check entrance lookup at all 813 warp records |
 | `species` | Load all 151 species, compare base data and calculate five stats and experience thresholds at five levels |
+| `storage` | Move synthetic records through all 12 boxes, check menu counts, bank and individual checksums, save and reload, reject damaged data and erase an in-memory battery |
 | `gameplay` | A fixed-clock input replay, audio activity, first battle, save, and Continue from the committed save |
 | `campaign_opening` | First chapter of the C++ campaign, including state assertions and a valid save |
 | `desktop` | The built SDL3 app with dummy video and audio, software render readback, integer scaling, and invalid-save protection |
@@ -31,8 +32,8 @@ Release build and `build/` for Ninja or Makefiles.
 
 ## C++ campaign
 
-The [campaign manifest](../tests/campaign.list) orders 23 recordings
-with 1,165,002 input samples. Run these commands from the source directory.
+The [campaign manifest](../tests/campaign.list) orders 25 recordings
+with 1,180,818 input samples. Run these commands from the source directory.
 Use `build/Release/red_campaign.exe` for a Visual Studio Release build.
 
 ```sh
@@ -113,7 +114,9 @@ The comparison finishes each recording with a byte-by-byte check of all
 | [elite-four.txt](../tests/elite-four.txt) | 57,151 | Lead with Zapdos, learn Thunder, defeat Lorelei, Bruno, Agatha and Lance, and save |
 | [champion.txt](../tests/champion.txt) | 32,430 | Switch to Charizard, win the final battle, enter the Hall of Fame and let the game save automatically during the ending |
 | [postgame.txt](../tests/postgame.txt) | 38,803 | Restart in Pallet Town, check the Hall of Fame PC, navigate Cerulean Cave and catch Mewtwo with an Ultra Ball |
-| [resume.txt](../tests/resume.txt) | 1,510 | Continue inside the cave and check all eight badges, the full party and Mewtwo's level, HP and status |
+| [full-party.txt](../tests/full-party.txt) | 8,546 | Check Mewtwo's stats on Continue, catch Marowak with a full party, use Dig and switch to Box 7 |
+| [storage.txt](../tests/storage.txt) | 7,270 | Deposit Rattata, switch back to Box 1, withdraw Marowak, then return to Box 7 |
+| [resume.txt](../tests/resume.txt) | 1,510 | Continue from the box change and check the party, active box, deposited Pokémon and all eight badges |
 
 Each continuation requires the preceding recording. Each command is a
 button and a hold duration in samples, optionally
