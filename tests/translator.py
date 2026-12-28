@@ -140,7 +140,7 @@ class TranslationTest(unittest.TestCase):
 class CampaignTests(unittest.TestCase):
     def test_recordings(self):
         self.assertEqual(len(set(CAMPAIGN)), len(CAMPAIGN))
-        for name in CAMPAIGN:
+        for name in (*CAMPAIGN, "link-desk"):
             with self.subTest(recording=name):
                 checkpoints = {}
                 frames = sum(1 for _ in recording(TESTS / (name + ".txt"), checkpoints))

@@ -106,6 +106,7 @@ bank, PC, registers and game state.
 | [src/arithmetic.hpp](../src/arithmetic.hpp) | Input-dependent clock counts for multiplication and long division |
 | [src/display.cpp](../src/display.cpp) | Background, window, sprites, palette changes, and LCD timing |
 | [src/audio.cpp](../src/audio.cpp) | Pulse, wave and noise voices, mixer and PCM output |
+| [src/link.cpp](../src/link.cpp) | Schedule two game instances and exchange bytes for a local cable session |
 | [src/save.cpp](../src/save.cpp) | Validate, stage, back up, and replace battery files |
 | [src/main.cpp](../src/main.cpp) | SDL3 startup and shutdown |
 | [src/desktop.hpp](../src/desktop.hpp) | SDL3 events, pixel scaling, controls, sound output and pacing |
@@ -157,10 +158,35 @@ still contribute to those checksums. The storage test exercises both
 directions for all twelve slots and checks every byte of the transferred
 records.
 
+## Local cable
+
+The SDL3 desktop can run two independent copies of the translated program
+in one process. They share the read-only code and assets. Each side
+has its own register state, memory, sound, display and battery. The second
+starts half a frame later so the two games can negotiate clock roles even
+when they receive identical inputs. The desktop uploads a single 320 by
+144 texture and queues sound from the selected player.
+
+The link scheduler advances the games in steps of at most 2,048 clocks,
+shortened at pending serial deadlines. When the internal clock completes
+a 4,096-clock transfer, a peer waiting on an external clock sends its
+byte back. Both games then see the serial interrupt. If nobody is
+listening, the internal clock receives `0xff`. This model exchanges whole
+bytes at instruction boundaries. It does not simulate the electrical
+signals on a cable.
+
+Entering a link room commits each check-in save independently. During a
+trade the desktop holds the first completed snapshot until both games
+have saved. It stages both files, verifies their contents and prepares
+both backups before replacing either live save. Failure on the second
+replacement triggers an attempt to restore the first. Two file renames
+cannot guarantee atomicity across a power loss.
+
 ## Limits
 
 The runtime models the subset of Game Boy behavior this game needs.
-It has no cable peer or SGB host. Timing, sound quality and edge cases that
+It has no network peer, physical cable or SGB host. Timing, sound quality
+and edge cases that
 depend on unusual hardware behavior may differ. The plain generated route
 and the handwritten route share the same video, sound and memory code.
 Their agreement alone does not establish hardware accuracy. The separate

@@ -1,4 +1,5 @@
 #include "red/game.hpp"
+#include "red/link.hpp"
 #include "red/save.hpp"
 
 #include <algorithm>
@@ -241,6 +242,45 @@ void bus() {
     mustFail([&] { g.dispatch(); }, "Execution of untranslatable RAM was accepted");
 }
 
+void serialLink() {
+    // HALT with interrupts masked isolates the cable from translated code.
+    auto data = std::make_unique<Data>();
+    const Program p{*data, {}, nullptr};
+    auto first = std::make_unique<Game>(p);
+    auto second = std::make_unique<Game>(p);
+    auto& left = *first;
+    auto& right = *second;
+    left.halted = right.halted = true;
+    LinkCable wire;
+    wire.frame(left, A, right, B);
+    require(left.keys == A && right.keys == B && left.now == dotsPerFrame &&
+            right.now == dotsPerFrame / 2, "independent local clocks");
+    for (int direction = 0; direction < 2; ++direction) {
+        Game& driver = direction ? right : left;
+        Game& peer = direction ? left : right;
+        driver.interrupts = peer.interrupts = 0;
+        driver.write(0xff01, 0x35);
+        peer.write(0xff01, 0xa2);
+        // Both machines listening does not start a transfer.
+        driver.write(0xff02, 0x80);
+        peer.write(0xff02, 0x80);
+        wire.frame(left, 0, right, 0);
+        require(!(driver.interrupts & 8) && !(peer.interrupts & 8), "missing serial clock");
+        driver.write(0xff02, 0x81);
+        wire.frame(left, 0, right, 0);
+        require(driver.read(0xff01) == 0xa2 && peer.read(0xff01) == 0x35,
+                "serial byte exchange");
+        require((driver.interrupts & 8) && (peer.interrupts & 8) &&
+                !(driver.read(0xff02) & 0x80) && !(peer.read(0xff02) & 0x80),
+                "serial completion flags");
+    }
+    left.interrupts = right.interrupts = 0;
+    left.write(0xff02, 0x81);
+    wire.frame(left, 0, right, 0);
+    require(left.read(0xff01) == 255 && (left.interrupts & 8) &&
+            !(right.interrupts & 8) && wire.transfers() == 2, "unarmed peer");
+}
+
 void playback() {
     Audio a;
     a.write(0xff26, 0x80);
@@ -283,6 +323,24 @@ void saves() {
     changed[0x3523] = mainChecksum(changed);
     writeSave(path, changed);
     require(readSave(path) == changed && readSave(dir / "test.sav.bak") == initial, "backup");
+    const auto right = dir / "second.sav";
+    mustFail([&] { validatePaths(path, dir / "." / "test.sav", {}); }, "two identical saves");
+    mustFail([&] { validatePaths(path, dir / "test.sav.bak", {}); }, "save and backup alias");
+    mustFail([&] { validatePaths(path, right, path); }, "screenshot could overwrite a save");
+    mustFail([&] { validatePaths(path, right, dir / "second.sav.bak"); }, "screenshot and backup alias");
+    writeSave(right, initial);
+    auto broken = std::make_unique<Save>(changed);
+    (*broken)[0x2601] ^= 0x80;
+    mustFail([&] { writeSavePair(path, initial, right, *broken); }, "bad trade accepted");
+    require(readSave(path) == changed && readSave(right) == initial, "half of an invalid trade persisted");
+    require(readSave(dir / "test.sav.bak") == initial && !fs::exists(dir / "second.sav.bak"),
+            "invalid trade touched a backup");
+    writeSavePair(path, initial, right, changed);
+    require(readSave(path) == initial && readSave(right) == changed, "trade saves");
+    require(readSave(dir / "test.sav.bak") == changed &&
+            readSave(dir / "second.sav.bak") == initial, "trade backups");
+    fs::remove(right);
+    fs::remove(dir / "second.sav.bak");
     std::ofstream(path, std::ios::binary).put('x');
     mustFail([&] { writeSave(path, changed); }, "overwrote a malformed save");
     require(fs::file_size(path) == 1, "corrupt save lost");
@@ -297,6 +355,7 @@ int main() try {
     graphics();
     raster();
     bus();
+    serialLink();
     playback();
     saves();
     std::cout << "Arithmetic, graphics, bus, playback and saves passed.\n";

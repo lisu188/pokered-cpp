@@ -93,6 +93,32 @@ Startup options include `--scale 1` through `--scale 12`, `--fullscreen`
 and `--mute`. A bounded render check with no controller input is available
 with `--hidden --frames 800 --scale 3 --screenshot frame.bmp`.
 
+## Local two-player mode
+
+Launch with `--link` to run two players side by side. The left player uses
+the solo controls and save. The right player uses **WASD** to move, **G / H**
+for A and B, **R** for Start and **T** for Select. You can also use two
+gamepads. **F3** switches which player's audio you hear. **F4** swaps
+gamepads. Pause and fast-forward affect both players together.
+
+The second save defaults to `Red-2.sav` beside the first one. To choose both
+files, supply separate paths. For example, from a Windows Release build
+
+```powershell
+.\pokered.exe --save "D:\Games\Player1.sav" --link-save "D:\Games\Player2.sav"
+```
+
+Each player can start a new game or continue a separate one. Take both
+players to the Cable Club desk in a Pokémon Center. Check in around the
+same time, let both games save and choose the same room. Face the table
+from opposite sides and press the A button on both sides (**Z** and **G**).
+After trading, choose CANCEL to finish the exchange, then use **Start →
+RESET** in the room to return to the title. Choose CONTINUE to resume.
+
+Trade saves are staged and verified together. A power loss between file
+replacements can still leave different generations on disk. Keep both
+pre-trade backups together if you need to restore them.
+
 ## Development
 
 To find a routine after building, open `build/translated/INDEX.md`. It
@@ -122,8 +148,9 @@ cmake --build build-core --config Release
 ctest --test-dir build-core -C Release --output-on-failure
 ```
 
-This targets single-player Game Boy operation. There is no link-cable peer,
-Super Game Boy border or arbitrary code execution from corrupted game data.
+The Cable Club connects two local copies of Red. There is no network or
+physical cable interface, Super Game Boy host or execution of arbitrary
+code from corrupted game data.
 Coverage of the address map is wider than the gameplay routes tested. For
 issues, include the build version, input sequence and the error message.
 Keep saves, game binaries and generated files out of public reports.

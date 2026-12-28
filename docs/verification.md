@@ -1,6 +1,6 @@
 # Verification
 
-All input files in this directory's companion [tests](../tests/) folder
+The button recordings in the [tests](../tests/) folder
 contain button names, durations and assertions. No ROM, battery file,
 screenshot or execution trace is checked in.
 
@@ -10,7 +10,7 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 
 | Test | What it checks |
 | --- | --- |
-| `core` | Register arithmetic, memory and timer behavior, display, audio, save validation and replacement |
+| `core` | Register arithmetic, memory and timer behavior, display, audio, serial transfer in both directions, save validation and paired replacement |
 | `translator` | Decoder coverage, branches, invalid inputs, overlapping data reads, source links, layout and recording format |
 | `routine_equivalence` | Named C++ routines against generated code with the same initial state and return address |
 | `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks and the visible tilemap copied to VRAM. Check entrance lookup at all 813 warp records |
@@ -18,11 +18,13 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | `storage` | Move synthetic records through all 12 boxes, check menu counts, bank and individual checksums, save and reload, reject damaged data and erase an in-memory battery |
 | `gameplay` | A fixed-clock input replay, audio activity, first battle, save, and Continue from the committed save |
 | `campaign_opening` | First chapter of the C++ campaign, including state assertions and a valid save |
-| `desktop` | The built SDL3 app with dummy video and audio, software render readback, integer scaling, and invalid-save protection |
+| `cable` | Check in with two players, trade and reload both parties. In a separate session, complete a Colosseum battle and confirm both results and restored parties |
+| `desktop` | Read back solo and dual SDL3 renders with dummy video and audio. Check integer scaling, conflicting paths and invalid-save protection |
 | `controller` | Use an SDL3 virtual gamepad to play the opening, save, start a new desktop session, Continue and unplug. Check the stick, pause, palette, mute and quit controls |
+| `cable_desktop` | Trade with two SDL3 virtual controllers, inspect both displays and backups, reload both saves from disk and disconnect one pad |
 
 The first two require only the checkout. The remaining tests need the
-supported cartridge at build time. The desktop and controller tests need the SDL3 target.
+supported cartridge at build time. The last three tests also need SDL3.
 
 To inspect the fixed-clock route, run the replay executable with
 `tests/opening.txt`. Add `--exact` for the generated-only path. Add
@@ -43,7 +45,8 @@ Use `build/Release/red_campaign.exe` for a Visual Studio Release build.
 
 By default the test plays the entire route. Pass `--through champion` to
 stop after the credits or `--through first-gym` to stop after Brock.
-To register both long tests in CTest, configure with `-DRED_CAMPAIGN_TESTS=ON`.
+Set `-DRED_CAMPAIGN_TESTS=ON` to add both long campaign tests and the
+generated-only cable session to CTest.
 The runner boots from an empty battery. It creates a new game instance
 for every recording and passes only the previous completed in-game save
 to the next one. It checks named milestones against memory and requires a
@@ -55,6 +58,27 @@ at a measured clock offset and adjusts input timing when the game turns
 the LCD on or off. This matters because a small delay can change an
 encounter. The independent test below additionally checks the screen,
 tilemap and player data at the reference clock for every sample.
+
+## Cable Club
+
+The cable route starts with the first two chapters and a separate
+[walk to the desk](../tests/link-desk.txt). Both players load copies of
+that in-memory save. The tests drive the game's own check-in, trade and
+battle menus. The trade swaps Charmander for Rattata, saves and reloads
+both parties. The battle checks both views of damage, fainting, a second
+Pokémon entering battle, the win and loss, and restoration after the fight.
+Run the two paths directly with
+
+```sh
+./build/red_link tests
+./build/red_link tests --exact
+```
+
+The SDL3 test also uses independent save files in a temporary directory.
+It verifies the keyboard mappings, controller exchange, audio selection,
+both screen buffers, pre-trade backups and a fresh desktop
+session reading the resulting saves. The independent single-player
+comparison below does not test the cable protocol.
 
 ## Independent comparison
 

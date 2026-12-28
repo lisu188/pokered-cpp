@@ -1,0 +1,41 @@
+# Continue from the Route 1 catch, walk to the Cable Club at the
+# Viridian City Pokémon Center and save directly in front of the desk.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=12 d362=14 d361=14 d163=2 d165=165 d18c=8
+up 186
+wait 22
+left 58
+wait 22
+up 42
+wait 122
+up 128
+wait 20
+left 10
+wait 22
+up 26
+wait 22
+right 58
+wait 22
+up 9
+wait 144
+right 26
+wait 22
+up 58
+wait 22
+right 90
+wait 22
+up 5
+wait 32
+@ desk d35e=41 d362=11 d361=3 d74b=175
+start 6
+wait 60
+down 5 4 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=41 d362=11 d361=3 d163=2 d164=176 d165=165 d18c=8

@@ -99,6 +99,7 @@ public:
     }
 
 private:
+    friend class LinkCable;
     const Program& program_;
     Tick deadline_ = 0, nextFrame_ = 0;
     Stop stop_ = Stop::deadline;

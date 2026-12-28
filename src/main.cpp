@@ -5,6 +5,8 @@
 int main(int argc, char** argv) {
     using namespace red::desktop;
     bool hidden = false;
+    for (int i = 1; i < argc; ++i)
+        if (std::string_view(argv[i]) == "--hidden") hidden = true;
     try {
         auto opts = arguments(argc, argv);
         hidden = opts.hidden;

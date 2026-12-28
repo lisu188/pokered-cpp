@@ -56,40 +56,134 @@ static void replaceFile(const fs::path& from, const fs::path& to) {
 #endif
 }
 
-void writeSave(const fs::path& path, const Save& bytes) {
-    if (!validSave(bytes) && !erased(bytes))
-        throw std::runtime_error("Refusing to persist an incomplete save.");
-    if (path.empty()) throw std::runtime_error("Save path is empty.");
-    if (path.has_parent_path()) fs::create_directories(path.parent_path());
-    const auto suffix = ".tmp-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-    auto temp = path;
-    temp += suffix;
-    auto backup = path;
-    backup += ".bak";
-    auto staging = backup;
-    staging += suffix;
-    try {
-        {
-            std::ofstream out(temp, std::ios::binary);
-            out.exceptions(std::ios::badbit | std::ios::failbit);
-            out.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
-            out.close();
-        }
-        if (readSave(temp) != bytes) throw std::runtime_error("Save verification failed.");
-        if (fs::exists(path)) {
-            const auto prior = readSave(path);
-            if (prior == bytes) { fs::remove(temp); return; }
-            if (validSave(prior)) {
-                fs::copy_file(path, staging);
-                if (readSave(staging) != prior) throw std::runtime_error("Backup verification failed.");
-                replaceFile(staging, backup);
-            }
-        }
-        replaceFile(temp, path);
-    } catch (...) {
+namespace {
+fs::path backupPath(fs::path file) {
+    file += ".bak";
+    return file;
+}
+
+bool samePath(const fs::path& left, const fs::path& right) {
+    if (fs::exists(left) && fs::exists(right) && fs::equivalent(left, right)) return true;
+    const auto a = fs::weakly_canonical(fs::absolute(left));
+    const auto b = fs::weakly_canonical(fs::absolute(right));
+#ifdef _WIN32
+    return CompareStringOrdinal(a.c_str(), -1, b.c_str(), -1, TRUE) == CSTR_EQUAL;
+#else
+    return a == b;
+#endif
+}
+
+void verifiedFile(const fs::path& path, const Save& bytes) {
+    std::ofstream out(path, std::ios::binary);
+    out.exceptions(std::ios::badbit | std::ios::failbit);
+    out.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+    out.close();
+    if (readSave(path) != bytes) throw std::runtime_error("Save verification failed.");
+}
+
+// Each participant gets a staged update in the destination directory.
+// All staging and backup work can finish before either live file changes.
+class Update {
+    fs::path path_, temp_, backup_, staging_;
+    Save prior_{};
+    bool change_ = false, backupNeeded_ = false;
+    bool ownsTemp_ = false, ownsStaging_ = false;
+
+    void stageLive(const Save& bytes) {
+        if (fs::exists(fs::symlink_status(temp_)))
+            throw std::runtime_error("Temporary save already exists.");
+        ownsTemp_ = true;
+        verifiedFile(temp_, bytes);
+    }
+public:
+    explicit Update(const fs::path& path) : path_(path), temp_(path), backup_(backupPath(path)), staging_(backup_) {
+        if (path.empty()) throw std::runtime_error("Save path is empty.");
+        const auto suffix = ".tmp-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+        temp_ += suffix;
+        staging_ += suffix;
+    }
+    Update(const Update&) = delete;
+    Update& operator=(const Update&) = delete;
+
+    ~Update() {
         std::error_code ec;
-        fs::remove(temp, ec);
-        fs::remove(staging, ec);
+        if (ownsTemp_) fs::remove(temp_, ec);
+        if (ownsStaging_) fs::remove(staging_, ec);
+    }
+
+    void stage(const Save& bytes) {
+        if (!validSave(bytes) && !erased(bytes))
+            throw std::runtime_error("Refusing to persist an incomplete save.");
+        const bool exists = fs::exists(path_);
+        prior_ = readSave(path_);
+        if (exists && prior_ == bytes) return;
+        if (path_.has_parent_path()) fs::create_directories(path_.parent_path());
+        stageLive(bytes);
+        backupNeeded_ = validSave(prior_);
+        if (backupNeeded_) {
+            fs::copy_file(path_, staging_);
+            ownsStaging_ = true;
+            if (readSave(staging_) != prior_) throw std::runtime_error("Backup verification failed.");
+        }
+        change_ = true;
+    }
+
+    void backup() {
+        if (!backupNeeded_) return;
+        replaceFile(staging_, backup_);
+        ownsStaging_ = false;
+    }
+
+    void commit() {
+        if (!change_) return;
+        replaceFile(temp_, path_);
+        ownsTemp_ = false;
+    }
+
+    void restore() {
+        if (!change_) return;
+        stageLive(prior_);
+        commit();
+    }
+};
+} // namespace
+
+void validatePaths(const fs::path& left, const fs::path& right, const fs::path& screenshot) {
+    auto overlaps = [](const fs::path& file, const fs::path& save) {
+        return samePath(file, save) || samePath(file, backupPath(save));
+    };
+    if (!right.empty() && (overlaps(right, left) || overlaps(backupPath(right), left)))
+        throw std::runtime_error("Local play requires two separate saves and separate backup paths.");
+    if (!screenshot.empty() && (overlaps(screenshot, left) ||
+        (!right.empty() && overlaps(screenshot, right))))
+        throw std::runtime_error("Choose a screenshot path separate from saves and backups.");
+}
+
+void writeSave(const fs::path& path, const Save& bytes) {
+    Update update(path);
+    update.stage(bytes);
+    update.backup();
+    update.commit();
+}
+
+void writeSavePair(const fs::path& left, const Save& first, const fs::path& right, const Save& second) {
+    validatePaths(left, right, {});
+    Update a(left), b(right);
+    a.stage(first);
+    b.stage(second);
+    a.backup();
+    b.backup();
+    a.commit();
+    // Two filesystem renames cannot be crash-atomic. If the second
+    // replacement fails, attempt to restore the first and keep both backups.
+    try {
+        b.commit();
+    } catch (...) {
+        try {
+            a.restore();
+        } catch (...) {
+            throw std::runtime_error("Could not finish saving the trade or roll back. Restore both .bak files.");
+        }
         throw;
     }
 }
