@@ -35,10 +35,14 @@ needs it. Point `Python3_EXECUTABLE` at that environment when enabling
 
 ```sh
 python -m pip install pyboy==2.9.1
-python tools/reference.py --rom "/path/to/Pokemon Red.gb" --runner build/red_replay --exact --continue-input tests/route.txt --continue-input tests/first-gym.txt --continue-input tests/cerulean.txt --continue-input tests/resume.txt
+python tools/reference.py --rom "/path/to/Pokemon Red.gb" --runner build/red_replay --exact --through resume
 ```
 
 For a Visual Studio build use `build/Release/red_replay.exe`.
+Use `--through first-gym` for a shorter check or omit `--through` to play
+only the opening. The table gives the order and names of the recordings.
+Pass the name without the `.txt` extension. The `--exact` option runs a
+second pass with all native shortcuts disabled.
 The Python reference uses PyBoy's headless driver, muted output and active
 sound hardware. An SDL2 notice from PyBoy concerns the comparison process.
 The game itself links SDL3.
@@ -63,7 +67,11 @@ The comparison finishes each recording with a byte-by-byte check of all
 | [route.txt](../tests/route.txt) | 35,328 | Continue, battle on Route 1, collect and return the parcel, receive the Pokédex, heal, buy ten Poké Balls, catch Rattata, and save |
 | [first-gym.txt](../tests/first-gym.txt) | 58,391 | Continue, cross Viridian Forest, reorder moves, defeat Brock and save in Pewter City |
 | [cerulean.txt](../tests/cerulean.txt) | 74,366 | Cross Route 3, evolve Charmander, choose a fossil in Mt. Moon, heal and save in Cerulean City |
-| [resume.txt](../tests/resume.txt) | 1,510 | Continue with Charmeleon, Rattata, the Boulder Badge, TM34 and the fossil |
+| [second-gym.txt](../tests/second-gym.txt) | 105,859 | Defeat the rival and bridge trainers, help Bill, learn Dig and defeat Misty |
+| [third-gym.txt](../tests/third-gym.txt) | 61,130 | Board the S.S. Anne, learn Cut, open both Gym switches and defeat Lt. Surge |
+| [rock-tunnel.txt](../tests/rock-tunnel.txt) | 78,402 | Use Cut on Route 9, cross Rock Tunnel, learn Slash and heal in Lavender Town |
+| [fourth-gym.txt](../tests/fourth-gym.txt) | 50,961 | Reach Celadon City, evolve into Charizard and earn the Rainbow Badge |
+| [resume.txt](../tests/resume.txt) | 1,510 | Continue with Charizard, Rattata, the first four badges and TM21 |
 
 The fixed-clock desktop loop and the reference can sample input at
 different instants. Even small timing differences can affect encounters.

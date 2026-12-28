@@ -1,0 +1,583 @@
+# Return north, use Cut on Route 9, cross Rock Tunnel, learn Slash and
+# save after healing in Lavender Town.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=5 d18c=29 d356=7
+right 122
+wait 22
+up 58
+wait 22
+up 64
+wait 36
+up 58
+wait 22
+right 122
+wait 22
+right 10
+wait 22
+up 218
+wait 22
+up 10
+wait 157
+up 22
+wait 154
+right 10
+wait 22
+up 42
+wait 184
+right 42
+wait 22
+up 586
+wait 22
+up 10
+wait 184
+down 42
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+left 26
+wait 22
+up 442
+wait 22
+right 42
+wait 22
+up 26
+wait 22
+up 100
+wait 38
+right 138
+wait 22
+right 10
+wait 22
+up 154
+wait 22
+up 10
+wait 22
+left 10
+wait 22
+up 58
+wait 22
+right 42
+wait 22
+right 72
+wait 55
+right 5
+wait 20
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+a 6
+wait 56
+down 5
+wait 17
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 67
+right 122
+wait 22
+down 26
+wait 172
+a 5 20 37
+a 5
+wait 63
+a 6
+wait 26
+down 5
+wait 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 217 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 65
+down 14
+wait 52
+right 170
+wait 22
+right 10
+wait 22
+up 26
+wait 22
+right 90
+wait 22
+up 26
+wait 22
+left 122
+wait 22
+left 10
+wait 162
+right 122
+wait 22
+right 10
+wait 22
+down 58
+wait 22
+right 186
+wait 22
+right 10
+wait 22
+up 74
+wait 22
+up 10
+wait 162
+a 5 220 7
+b 5 30 7
+b 5
+wait 67
+up 10
+wait 22
+right 26
+wait 162
+left 58
+wait 22
+up 42
+wait 22
+right 90
+wait 22
+right 10
+wait 22
+up 10
+wait 22
+right 74
+wait 22
+down 10
+wait 162
+down 15
+wait 75
+down 42
+wait 22
+down 10
+wait 162
+a 5 156 7
+b 5 30 7
+b 5
+wait 67
+down 10
+wait 22
+right 138
+wait 22
+right 10
+wait 162
+right 63
+wait 32
+down 10
+wait 22
+right 154
+wait 22
+right 10
+wait 22
+down 74
+wait 22
+right 10
+wait 22
+down 74
+wait 22
+left 42
+wait 164
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+down 90
+wait 22
+left 122
+wait 22
+up 122
+wait 22
+right 74
+wait 22
+up 22
+wait 154
+down 58
+wait 22
+right 122
+wait 22
+left 10
+wait 22
+down 42
+wait 22
+down 26
+wait 178
+a 5 16 37
+a 5
+wait 63
+a 6
+wait 26
+down 5
+wait 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 237 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+down 26
+wait 22
+right 234
+wait 167
+a 5 5 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+right 154
+wait 22
+up 106
+wait 167
+down 74
+wait 167
+a 5 8 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+down 58
+wait 22
+left 250
+wait 167
+a 5 5 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+left 218
+wait 22
+down 10
+wait 22
+left 154
+wait 22
+left 138
+wait 167
+a 5 15 37
+a 5
+wait 63
+a 5 172 7
+b 5 25 7
+b 5
+wait 62
+left 138
+wait 22
+up 106
+wait 22
+up 58
+wait 167
+a 5 17 37
+a 5
+wait 63
+a 6
+wait 26
+down 5
+wait 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 177 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+up 58
+wait 22
+right 122
+wait 22
+up 122
+wait 22
+right 106
+wait 22
+up 90
+wait 22
+down 10
+wait 167
+a 5 9 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+down 10
+wait 22
+left 74
+wait 22
+left 42
+wait 167
+a 5 17 37
+a 5
+wait 63
+a 5 124 7
+b 5 25 7
+b 5
+wait 62
+left 42
+wait 22
+up 122
+wait 167
+a 5 6 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 106
+wait 167
+down 90
+wait 22
+right 90
+wait 22
+down 74
+wait 22
+right 90
+wait 167
+a 5 7 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+right 74
+wait 22
+up 42
+wait 167
+down 26
+wait 22
+left 138
+wait 22
+down 10
+wait 22
+left 106
+wait 22
+left 42
+wait 167
+a 5 15 37
+a 5
+wait 63
+a 5 252 7
+b 5 25 7
+b 5
+wait 62
+left 42
+wait 22
+up 42
+wait 22
+left 74
+wait 22
+left 42
+wait 167
+a 5 16 37
+a 5
+wait 63
+a 6
+wait 26
+down 5
+wait 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 177 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+left 42
+wait 22
+up 122
+wait 22
+left 10
+wait 175
+a 5 16 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 2 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 437 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+@ slash d173=163
+left 10
+wait 22
+up 74
+wait 167
+a 5 8 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+right 10
+wait 167
+down 42
+wait 22
+left 74
+wait 22
+down 42
+wait 167
+a 5 8 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+right 10
+wait 22
+down 74
+wait 22
+down 58
+wait 167
+a 5 14 37
+a 5
+wait 63
+a 5 204 7
+b 5 25 7
+b 5
+wait 62
+down 58
+wait 22
+left 106
+wait 22
+up 10
+wait 22
+left 170
+wait 22
+left 106
+wait 167
+a 5 14 37
+a 5
+wait 63
+a 5 156 7
+b 5 25 7
+b 5
+wait 62
+left 106
+wait 22
+down 90
+wait 167
+@ rocktunnel d35e=21
+right 106
+wait 22
+down 90
+wait 22
+right 26
+wait 22
+down 74
+wait 22
+left 90
+wait 22
+down 58
+wait 22
+left 26
+wait 22
+down 26
+wait 167
+down 62
+wait 48
+left 42
+wait 22
+down 58
+wait 22
+left 42
+wait 164
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+@ lavender d35e=4
+start 6
+wait 60
+down 5 4 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=4 d164=178 d18c=33 d173=163 d16d=92 d356=7

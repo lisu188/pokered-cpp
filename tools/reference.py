@@ -13,6 +13,11 @@ from translate import source_bytes
 
 KEYS = {"a": 1, "b": 2, "select": 4, "start": 8, "right": 16,
         "left": 32, "up": 64, "down": 128, "wait": 0}
+TESTS = Path(__file__).resolve().parents[1] / "tests"
+CAMPAIGN = (
+    "opening", "route", "first-gym", "cerulean", "second-gym",
+    "third-gym", "rock-tunnel", "fourth-gym", "resume",
+)
 
 
 def recording(path, checkpoints=None):
@@ -99,15 +104,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--runner", type=Path, required=True)
-    parser.add_argument("--input", type=Path, default=Path(__file__).resolve().parents[1] / "tests/opening.txt")
+    start = parser.add_mutually_exclusive_group()
+    start.add_argument("--input", type=Path, help="Custom recording to start from an empty save")
+    start.add_argument("--through", choices=CAMPAIGN, default=None,
+                       help="Replay the campaign in order up to and including this recording")
     parser.add_argument("--continue-input", type=Path, action="append", default=[],
                         help="Restart from the previous in-game save and replay another recording")
     parser.add_argument("--exact", action="store_true", help="Also test the generated-only path")
     args = parser.parse_args()
+    if args.through:
+        paths = [TESTS / (name + ".txt") for name in CAMPAIGN[:CAMPAIGN.index(args.through) + 1]]
+    else:
+        paths = [args.input or TESTS / "opening.txt"]
+    paths.extend(args.continue_input)
     image = source_bytes(args.rom)
     segments = []
     battery = None
-    for path in [args.input, *args.continue_input]:
+    for path in paths:
         print(f"Reference recording {path.name}", flush=True)
         checkpoints = {}
         inputs = list(recording(path, checkpoints))

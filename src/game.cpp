@@ -191,6 +191,7 @@ void Game::writePort(Word address, Byte value) {
     case 0xff46:
         dma_ = value;
         for (int i = 0; i < 160; ++i) display.objects[i] = read(pair(value, Byte(i)));
+        display.startObjectTransfer();
         break;
     case 0xff47: case 0xff48: case 0xff49: display.setPalette(address - 0xff47, value); break;
     case 0xff4a: display.windowY = value; break;

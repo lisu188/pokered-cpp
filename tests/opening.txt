@@ -80,4 +80,4 @@ wait 140
 @ save_prompt
 a 6 36 6
 wait 120
-@ saved
+@ saved d35e=0 d163=1 d164=176 d356=0

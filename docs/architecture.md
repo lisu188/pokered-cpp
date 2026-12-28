@@ -87,7 +87,14 @@ Add cases to [tests/routines.cpp](../tests/routines.cpp) when adding one.
 The display is a 160 by 144 shade buffer. The desktop scales by whole
 pixels and centers the result. VRAM is unavailable to the CPU during
 pixel transfer. Reads return `0xff` and writes are ignored. The display
-keeps track of palette and window changes within each scanline.
+keeps track of palette and window changes within each scanline. A second
+window trigger on a tile boundary inserts a color-zero pixel. Late
+transfers to object attribute memory can overlap the first visible line.
+The renderer checks the timing of the sprite fetch and uses the byte
+in transit for the tile number and flags during a bus conflict.
+See Pan Docs on the [pixel FIFO](https://gbdev.io/pandocs/pixel_fifo.html)
+and [OAM DMA](https://gbdev.io/pandocs/OAM_DMA_Transfer.html).
+
 The application advances by 70,224 clocks
 per host game frame at 4,194,304 clocks per second. The independent
 comparison uses clock timestamps because disabling and restarting the

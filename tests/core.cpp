@@ -131,6 +131,55 @@ void raster() {
     window.setWindowX(7);
     window.advance(window.untilVBlank());
     require(window.frame[0] == 0 && window.frame[160] == 1, "missed window trigger");
+
+    Display shift;
+    shift.setControl(0xf1);
+    shift.background = 0xe4;
+    shift.windowX = 7;
+    shift.scrollX = 2;
+    shift.tiles[0x1c01] = 1;
+    shift.tiles[0x10] = 0x80;
+    shift.advance(112);
+    shift.setWindowX(15);
+    shift.advance(shift.untilVBlank());
+    require(shift.frame[8] == 0 && shift.frame[9] == 1, "second window trigger");
+
+    Display transfer;
+    transfer.setControl(0x93);
+    transfer.object0 = 0xe4;
+    transfer.objects[0] = 16;
+    transfer.objects[1] = 16;
+    transfer.objects[2] = 1;
+    transfer.tiles[16] = transfer.tiles[18] = 0xff;
+    transfer.advance(dotsPerFrame - 500);
+    transfer.startObjectTransfer();
+    transfer.advance(transfer.untilVBlank());
+    require(transfer.frame[8] == 0 && transfer.frame[168] == 1, "sprite fetch during late DMA");
+
+    Display edge;
+    edge.setControl(0xf3);
+    edge.windowX = 7;
+    edge.object0 = 0xe4;
+    edge.objects[0] = 16;
+    edge.objects[1] = 8;
+    edge.objects[2] = 1;
+    edge.tiles[16] = edge.tiles[18] = 0xff;
+    edge.advance(dotsPerFrame - 532);
+    edge.startObjectTransfer();
+    edge.advance(edge.untilVBlank());
+    require(edge.frame[0] == 0 && edge.frame[160] == 1, "window and object fetch at x=0");
+
+    Display tail;
+    tail.setControl(0xf3);
+    tail.windowX = 7;
+    tail.background = 0;
+    tail.objects[0] = tail.objects[4] = 16;
+    tail.objects[1] = 72;
+    tail.objects[5] = 80;
+    tail.advance(288);
+    tail.setPalette(0, 0xff);
+    tail.advance(tail.untilVBlank());
+    require(tail.frame[159] == 0 && tail.frame[160] == 3, "palette write after the last object line pixel");
 }
 
 void bus() {

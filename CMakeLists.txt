@@ -80,11 +80,7 @@ if(BUILD_TESTING)
     if(RED_REFERENCE_TESTS)
         add_test(NAME reference COMMAND Python3::Interpreter
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/reference.py" --rom "${RED_ROM}"
-            --runner "$<TARGET_FILE:red_replay>" --exact
-            --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/route.txt"
-            --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/first-gym.txt"
-            --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/cerulean.txt"
-            --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/resume.txt")
+            --runner "$<TARGET_FILE:red_replay>" --exact --through resume)
     endif()
 endif()
 

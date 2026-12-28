@@ -8,10 +8,14 @@ namespace {
 Byte shade(Byte palette, Byte color) {
     return Byte((palette >> (color * 2)) & 3);
 }
+int objectDelay(int x, Byte scroll) {
+    return 6 + std::max(0, 5 - ((x + scroll) & 7));
+}
 } // namespace
 
 void Display::setControl(Byte value) {
     if ((value ^ control) & 0x80) {
+        dmaEnd_ = std::max(0, dmaEnd_ - dot_);
         line_ = 0;
         dot_ = 0;
         drawEnd_ = 252;
@@ -31,7 +35,10 @@ int Display::untilVBlank() const {
 }
 
 bool Display::advance(unsigned dots) {
-    if (!enabled()) return false;
+    if (!enabled()) {
+        dmaEnd_ -= int(std::min(dots, unsigned(dmaEnd_)));
+        return false;
+    }
     bool vblank = false;
     while (dots) {
         // On LCD restart, the first visible line is eight dots shorter.
@@ -53,6 +60,7 @@ bool Display::advance(unsigned dots) {
         } else if (end != lineEnd) {
             compose(line_);
         } else {
+            dmaEnd_ = std::max(0, dmaEnd_ - lineEnd);
             dot_ = 0;
             if (++line_ == height) {
                 if (!startup_) frame.swap(writing_);
@@ -71,6 +79,7 @@ bool Display::advance(unsigned dots) {
 
 void Display::selectObjects(int y) {
     lineWindowX_ = windowX;
+    windowGap_ = width;
     for (auto& palette : palettes_) palette.split = false;
     if (y == windowY) windowStarted_ = true;
     drawEnd_ = 252 + (scrollX & 7);
@@ -89,7 +98,7 @@ void Display::selectObjects(int y) {
         }
         selected_[n] = i;
         if (objects[i + 1] < 168)
-            drawEnd_ += 6 + std::max(0, 5 - ((objects[i + 1] + scrollX) & 7));
+            drawEnd_ += objectDelay(objects[i + 1], scrollX);
     }
 }
 
@@ -105,7 +114,7 @@ int Display::beamX(int phase) const {
         const int ox = objects[selected_[i] + 1];
         const int start = std::max(0, ox - 8);
         if (x <= start) break;
-        x = std::max(start, x - 6 - std::max(0, 5 - ((ox + scrollX) & 7)));
+        x = std::max(start, x - objectDelay(ox, scrollX));
     }
     return x;
 }
@@ -120,8 +129,11 @@ void Display::setPalette(unsigned index, Byte value) {
         // While a sprite fetch stalls the beam no pixel leaves the FIFO.
         // The next pixel then sees the new palette without mixing.
         const int previous = beamX(-1);
-        const int boundary = std::min(width - 1, previous);
-        if (index == 0 && boundary >= 0)
+        // On a line with object fetches the last pixel has already
+        // cleared the FIFO once the beam passes x=159. A plain line
+        // can still mix the final shade at the HBlank boundary.
+        const int boundary = count_ ? previous : std::min(width - 1, previous);
+        if (index == 0 && boundary >= 0 && boundary < width)
             line.value[boundary] = previous == beamX() ? value : Byte(current | value);
         const int first = std::clamp(boundary + int(index == 0), 0, width);
         std::fill(line.value.begin() + first, line.value.end(), value);
@@ -136,6 +148,10 @@ void Display::setWindowX(Byte value) {
     else if (const int beam = beamX(); beam < int(lineWindowX_) - 7) {
         // The trigger has already been checked at this position.
         lineWindowX_ = (beam < std::max(0, int(value) - 7)) ? value : 167;
+    } else if (value <= 166 && beam < int(value) - 7 && (int(value) - lineWindowX_) % 8 == 0) {
+        // A second match at a tile boundary inserts one color-zero pixel
+        // into the active window. Subsequent pixels shift right by one.
+        windowGap_ = int(value) - 7;
     }
     windowX = value;
 }
@@ -162,12 +178,12 @@ void Display::compose(int y) {
     for (int x = 0; x < width; ++x) {
         if (!bg) { out[x] = 0; continue; }
         const bool inside = window && x >= left;
-        const int sx = inside ? x - left : (x + scrollX) & 255;
+        const int sx = inside ? x - left - int(x > windowGap_) : (x + scrollX) & 255;
         const int sy = inside ? windowLine_ : (y + scrollY) & 255;
         const int map = (control & (inside ? 0x40 : 0x08)) ? 0x1c00 : 0x1800;
         const Byte tile = tiles[map + (sy / 8) * 32 + sx / 8];
         const int base = (control & 0x10) ? 16 * tile : 0x1000 + 16 * signedByte(tile);
-        raw[x] = pixel(base, sx, sy & 7);
+        raw[x] = inside && x == windowGap_ ? 0 : pixel(base, sx, sy & 7);
         out[x] = shade(palettes_[0].at(x, background), raw[x]);
     }
     if (window) ++windowLine_;
@@ -175,11 +191,25 @@ void Display::compose(int y) {
 
     std::array<bool, width> claimed{};
     const int size = (control & 4) ? 16 : 8;
+    int delay = scrollX & 7;
+    bool windowFetched = false;
     for (int n = 0; n < count_; ++n) {
         const int i = selected_[n];
         const int x0 = int(objects[i + 1]) - 8;
-        const Byte attr = objects[i + 3];
-        const int tile = objects[i + 2] & (size == 16 ? 0xfe : 0xff);
+        if (window && !windowFetched && left <= x0) {
+            windowFetched = true;
+            // A fetch at the left edge overlaps the window startup.
+            if (x0 > 0) delay += 6;
+        }
+        delay += objectDelay(x0 + 8, scrollX);
+        // Red occasionally starts DMA near the end of VBlank. If the
+        // transfer still owns the bus when the sprite tile is fetched,
+        // both its index and flags come from the byte in flight.
+        const int fetch = 92 + std::max(0, x0) + delay;
+        const int elapsed = fetch - dmaEnd_ + int(objects.size()) * 4;
+        const bool overlap = elapsed >= 0 && fetch < dmaEnd_;
+        const Byte attr = objects[overlap ? (elapsed / 4) : i + 3];
+        const int tile = objects[overlap ? (elapsed / 4) : i + 2] & (size == 16 ? 0xfe : 0xff);
         int row = y + 16 - objects[i];
         if (row < 0 || row >= size) continue;
         if (attr & 0x40) row = size - 1 - row;

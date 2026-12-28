@@ -35,6 +35,8 @@ public:
     void setControl(Byte value);
     void setPalette(unsigned index, Byte value);
     void setWindowX(Byte value);
+    // The DMA bus carries one of the 160 bytes for four dots at a time.
+    void startObjectTransfer() { dmaEnd_ = dot_ + int(objects.size()) * 4; }
     // Return true at entry to VBlank. A call never spans a whole frame.
     bool advance(unsigned dots);
     int untilVBlank() const;
@@ -43,6 +45,7 @@ public:
 private:
     Byte line_ = 0;
     int dot_ = 0, drawEnd_ = 252, windowLine_ = 0;
+    int dmaEnd_ = 0, windowGap_ = width;
     bool windowStarted_ = false, startup_ = false;
     Frame writing_{};
     std::array<int, 10> selected_{};

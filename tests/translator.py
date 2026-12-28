@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from sm83 import decode, size
 from translate import bank_source, lift, offset, read_layout, source_bytes
+from reference import CAMPAIGN, TESTS, recording
 
 
 class TranslationTest(unittest.TestCase):
@@ -64,6 +65,22 @@ class TranslationTest(unittest.TestCase):
             stub.write_text("00 100 104 test\n00 103 104 overlap\n")
             with self.assertRaises(ValueError):
                 read_layout(stub)
+
+
+class CampaignTests(unittest.TestCase):
+    def test_recordings(self):
+        self.assertEqual(len(set(CAMPAIGN)), len(CAMPAIGN))
+        for name in CAMPAIGN:
+            with self.subTest(recording=name):
+                checkpoints = {}
+                frames = sum(1 for _ in recording(TESTS / (name + ".txt"), checkpoints))
+                self.assertGreater(frames, 0)
+                self.assertTrue(checkpoints)
+                for frame, checks in checkpoints.items():
+                    self.assertTrue(0 < frame <= frames)
+                    for _, address, value in checks:
+                        self.assertTrue(0 <= address <= 0xffff)
+                        self.assertTrue(0 <= value <= 255)
 
 
 if __name__ == "__main__":
