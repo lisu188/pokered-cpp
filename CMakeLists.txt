@@ -70,6 +70,11 @@ if(BUILD_TESTING)
     add_executable(red_routines tests/routines.cpp)
     target_link_libraries(red_routines PRIVATE red_program)
     add_test(NAME routine_equivalence COMMAND red_routines)
+    foreach(test IN ITEMS maps species)
+        add_executable(red_${test} tests/${test}.cpp)
+        target_link_libraries(red_${test} PRIVATE red_program)
+        add_test(NAME ${test} COMMAND red_${test})
+    endforeach()
     target_link_libraries(red_replay PRIVATE red_program)
     add_test(NAME gameplay COMMAND red_replay "${CMAKE_CURRENT_SOURCE_DIR}/tests/opening.txt")
     if(RED_REFERENCE_TESTS)
@@ -77,6 +82,8 @@ if(BUILD_TESTING)
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/reference.py" --rom "${RED_ROM}"
             --runner "$<TARGET_FILE:red_replay>" --exact
             --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/route.txt"
+            --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/first-gym.txt"
+            --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/cerulean.txt"
             --continue-input "${CMAKE_CURRENT_SOURCE_DIR}/tests/resume.txt")
     endif()
 endif()

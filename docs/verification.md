@@ -13,6 +13,8 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | `core` | Register arithmetic, memory and timer behavior, display, audio, save validation and replacement |
 | `translator` | Decoder coverage, branches, invalid inputs, address boundaries and layout |
 | `routine_equivalence` | Named C++ routines against generated code with the same initial state and return address |
+| `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks, and the visible tilemap copied to VRAM |
+| `species` | Load all 151 species, compare base data and calculate five stats and experience thresholds at five levels |
 | `gameplay` | A fixed-clock input replay, audio activity, first battle, save, and Continue from the committed save |
 | `desktop` | The built SDL3 app with dummy video and audio, software render readback, integer scaling, and invalid-save protection |
 
@@ -33,7 +35,7 @@ needs it. Point `Python3_EXECUTABLE` at that environment when enabling
 
 ```sh
 python -m pip install pyboy==2.9.1
-python tools/reference.py --rom "/path/to/Pokemon Red.gb" --runner build/red_replay --exact --continue-input tests/route.txt --continue-input tests/resume.txt
+python tools/reference.py --rom "/path/to/Pokemon Red.gb" --runner build/red_replay --exact --continue-input tests/route.txt --continue-input tests/first-gym.txt --continue-input tests/cerulean.txt --continue-input tests/resume.txt
 ```
 
 For a Visual Studio build use `build/Release/red_replay.exe`.
@@ -59,7 +61,9 @@ The comparison finishes each recording with a byte-by-byte check of all
 | --- | ---: | --- |
 | [opening.txt](../tests/opening.txt) | 18,791 | Name both characters, select Charmander, win the rival battle, and save outside the lab |
 | [route.txt](../tests/route.txt) | 35,328 | Continue, battle on Route 1, collect and return the parcel, receive the Pokédex, heal, buy ten Poké Balls, catch Rattata, and save |
-| [resume.txt](../tests/resume.txt) | 1,510 | Continue again with two party members and nine Poké Balls |
+| [first-gym.txt](../tests/first-gym.txt) | 58,391 | Continue, cross Viridian Forest, reorder moves, defeat Brock and save in Pewter City |
+| [cerulean.txt](../tests/cerulean.txt) | 74,366 | Cross Route 3, evolve Charmander, choose a fossil in Mt. Moon, heal and save in Cerulean City |
+| [resume.txt](../tests/resume.txt) | 1,510 | Continue with Charmeleon, Rattata, the Boulder Badge, TM34 and the fossil |
 
 The fixed-clock desktop loop and the reference can sample input at
 different instants. Even small timing differences can affect encounters.

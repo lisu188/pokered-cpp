@@ -57,6 +57,59 @@ bool passable(Game& g, Word& next) {
     return false;
 }
 
+bool tilePairCollision(Game& g, Word& next) {
+    // Some pairs of individually walkable tiles cannot be crossed in either
+    // direction. The failed forward comparison has an unusual two-byte stride.
+    Word pos = g.r.hl();
+    if (pos != 0x0c7e && pos != 0x0ca0) return false;
+    const Byte tileset = g.read(0xd367);
+    const Byte standing = g.read(0xcf0e);
+    const Byte target = g.read(0xcfc6);
+    unsigned clocks = 20;
+    while (pos < 0x4000) {
+        const Byte set = g.read(pos++);
+        if (set == 0xff) {
+            clocks += 68;
+            if (!g.canBatch(clocks)) return false;
+            g.r.a = set;
+            g.r.b = tileset;
+            g.r.c = target;
+            g.r.f = Registers::H;
+            g.r.hl(pos);
+            next = g.ret(clocks);
+            return true;
+        }
+        if (set != tileset) {
+            clocks += 84;
+            pos += 2;
+            continue;
+        }
+        const auto first = g.read(pos++);
+        const auto second = g.read(pos);
+        if (first == standing) {
+            if (second != target) {
+                clocks += 144;
+                continue; // next search starts at the second tile
+            }
+            clocks += 156;
+        } else {
+            ++pos;
+            if (second != standing) { clocks += 160; continue; }
+            if (first != target) { clocks += 172; continue; }
+            clocks += 188;
+        }
+        if (!g.canBatch(clocks)) return false;
+        g.r.a = target;
+        g.r.b = standing;
+        g.r.c = target;
+        g.r.f = Registers::Z | Registers::C;
+        g.r.hl(pos);
+        next = g.ret(clocks);
+        return true;
+    }
+    return false;
+}
+
 bool joypad(Game& g, Word& next) {
     const Byte buttons = g.read(0xfff8);
     if (buttons == (A | B | Start | Select)) return false; // take the soft-reset branch

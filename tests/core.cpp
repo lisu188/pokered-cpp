@@ -100,6 +100,39 @@ void graphics() {
     require(lcd.ly() == 0 && lcd.mode() == 2, "frame wrap");
 }
 
+void raster() {
+    Display flash;
+    flash.background = 0;
+    flash.advance(260);
+    flash.setPalette(0, 3);
+    flash.advance(flash.untilVBlank());
+    require(flash.frame[158] == 0 && flash.frame[159] == 3 && flash.frame[160] == 3,
+            "last pixel palette change");
+
+    Display stall;
+    stall.setControl(0x93);
+    stall.tiles[0] = stall.tiles[1] = 0xff;
+    stall.background = 0x40;
+    stall.objects[0] = 16;
+    stall.objects[1] = 88;
+    stall.objects[2] = 1;
+    stall.advance(188);
+    stall.setPalette(0, 0x80);
+    stall.advance(stall.untilVBlank());
+    require(stall.frame[79] == 1 && stall.frame[80] == 2, "palette change during sprite fetch");
+
+    Display window;
+    window.setControl(0xf1);
+    window.background = 0xe4;
+    window.windowX = 120;
+    window.tiles[0x1c00] = 1;
+    window.tiles[0x10] = 0xff;
+    window.advance(98);
+    window.setWindowX(7);
+    window.advance(window.untilVBlank());
+    require(window.frame[0] == 0 && window.frame[160] == 1, "missed window trigger");
+}
+
 void bus() {
     auto data = std::make_unique<Data>();
     (*data)[2 * bankSize + 1] = 0x67;
@@ -141,6 +174,20 @@ void bus() {
     g.write(0xff07, 5);
     g.advance(16);
     require(g.read(0xff05) == 0x33 && (g.interrupts & 4), "timer overflow");
+    g.write(0xff40, 0);
+    g.write(0x8000, 1);
+    require(g.read(0x8000) == 1, "LCD off VRAM access");
+    g.write(0xff40, 0x91);
+    g.advance(80);
+    g.write(0x8000, 2);
+    require(g.read(0x8000) == 2, "last VRAM transfer before drawing");
+    g.advance(4);
+    g.write(0x8000, 3);
+    require(g.read(0x8000) == 0xff, "VRAM blocked during drawing");
+    g.advance(168);
+    require(g.read(0x8000) == 0xff, "VRAM blocked until bus reaches HBlank");
+    g.advance(4);
+    require(g.read(0x8000) == 2, "VRAM ignored blocked write");
     g.pc = 0xc000;
     mustFail([&] { g.dispatch(); }, "Execution of untranslatable RAM was accepted");
 }
@@ -199,6 +246,7 @@ void saves() {
 int main() try {
     arithmetic();
     graphics();
+    raster();
     bus();
     playback();
     saves();

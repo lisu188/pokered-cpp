@@ -27,6 +27,11 @@ public:
         if (dot_ < 80) return 2;
         return dot_ < drawEnd_ ? 3 : 0;
     }
+    // The CPU's bus access is sampled four dots before the instruction
+    // retires. STAT mode reads reflect the current dot instead.
+    bool vramAllowed() const {
+        return !enabled() || line_ >= height || dot_ < 84 || dot_ >= drawEnd_ + 4;
+    }
     void setControl(Byte value);
     void setPalette(unsigned index, Byte value);
     void setWindowX(Byte value);
@@ -49,7 +54,8 @@ private:
         Byte at(int x, Byte current) const { return split ? value[x] : current; }
     };
     std::array<PaletteLine, 3> palettes_{};
-    int beamX() const;
+    int compositionDot() const { return drawEnd_ + 9; }
+    int beamX(int phase = 0) const;
     void selectObjects(int y);
     void compose(int y);
     Byte pixel(int base, int x, int y) const;

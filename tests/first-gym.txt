@@ -1,0 +1,345 @@
+# Continue from the Route 1 save. Reach Pewter through Viridian Forest,
+# train, reorder moves in battle, win the Boulder Badge and save again.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d163=2 d165=165 d31e=4 d31f=9 d18c=8 d355=193
+up 186
+wait 22
+left 58
+wait 22
+up 42
+wait 122
+up 128
+wait 20
+left 10
+wait 22
+up 410
+wait 22
+left 10
+wait 22
+up 58
+wait 122
+up 70
+wait 26
+left 10
+wait 22
+up 170
+wait 22
+left 42
+wait 22
+up 90
+wait 22
+right 90
+wait 22
+up 122
+wait 22
+left 106
+wait 112
+up 10
+wait 132
+up 140
+wait 135
+right 14
+wait 18
+up 32
+wait 160
+up 58
+wait 22
+right 122
+wait 22
+up 538
+wait 22
+right 10
+wait 22
+up 42
+wait 22
+left 154
+wait 22
+down 106
+wait 22
+left 90
+wait 22
+up 202
+wait 22
+up 10
+wait 22
+left 74
+wait 22
+down 298
+wait 168
+a 6
+wait 350
+right 5
+wait 12
+down 5
+wait 14
+a 6
+wait 300
+down 138
+wait 167
+b 5 20 7
+b 5
+wait 57
+down 138
+wait 167
+a 5 174 7
+a 5
+wait 97
+down 26
+wait 22
+left 74
+wait 22
+up 330
+wait 22
+up 266
+wait 166
+a 5 289 7
+a 5
+wait 92
+b 5 44 7
+b 5
+wait 43
+@ forest_trainer d18c=9
+up 266
+wait 22
+up 10
+wait 167
+up 38
+wait 142
+up 146
+wait 160
+right 14
+wait 18
+up 32
+wait 160
+up 42
+wait 22
+right 74
+wait 22
+up 122
+wait 22
+up 10
+wait 67
+up 79
+wait 25
+left 74
+wait 22
+up 74
+wait 22
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+@ pewter_healed d16d=27
+down 88
+wait 130
+down 74
+wait 22
+right 74
+wait 22
+down 58
+wait 22
+down 75
+wait 50
+left 87
+wait 28
+right 89
+wait 28
+left 87 2 28
+right 89
+wait 28
+left 87
+wait 28
+right 89
+wait 28
+left 87
+wait 28
+a 5 111 7
+a 5
+wait 52
+left 87
+wait 28
+right 89
+wait 28
+left 87
+wait 28
+a 5 131 7
+a 5
+wait 52
+left 87
+wait 28
+right 89
+wait 28
+a 5 151 7
+a 5
+wait 52
+right 89
+wait 28
+left 87
+wait 28
+a 5 131 7
+a 5
+wait 52
+right 89
+wait 28
+left 87
+wait 28
+right 89
+wait 28
+a 5 131 7
+a 5
+wait 52
+right 89
+wait 28
+left 87
+wait 28
+a 5 131 7
+a 5
+wait 52
+left 87
+wait 28
+a 5 151 7
+a 5
+wait 52
+down 58
+wait 22
+right 122
+wait 22
+up 122
+wait 67
+up 79
+wait 25
+left 74
+wait 22
+up 74
+wait 22
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+right 90
+wait 22
+up 202
+wait 22
+left 10
+wait 22
+up 10
+wait 22
+left 122
+wait 22
+down 74
+wait 22
+right 90
+wait 22
+up 20
+wait 186
+up 111
+wait 164
+a 5 72 7
+a 5
+wait 33
+a 6
+wait 28
+down 5 2 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 277 7
+a 5
+wait 47
+@ junior d18c=12
+down 146
+wait 148
+left 90
+wait 22
+up 74
+wait 22
+right 138
+wait 22
+down 58
+wait 22
+right 10
+wait 22
+down 138
+wait 22
+down 10
+wait 22
+left 90
+wait 22
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+right 90
+wait 22
+up 202
+wait 22
+left 10
+wait 22
+up 10
+wait 22
+left 122
+wait 22
+down 74
+wait 22
+right 90
+wait 22
+up 20
+wait 186
+up 180
+wait 44
+a 5 607 7
+a 5
+wait 47
+b 5 109 7
+b 5
+wait 65
+@ boulder d356=1 d18c=14
+down 206
+wait 160
+left 90
+wait 22
+up 74
+wait 22
+right 138
+wait 22
+down 58
+wait 22
+right 10
+wait 22
+down 138
+wait 22
+down 10
+wait 22
+left 90
+wait 22
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+start 6
+wait 60
+down 5 4 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d356=1 d18c=14 d16d=38 d320=234

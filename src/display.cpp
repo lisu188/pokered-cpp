@@ -40,9 +40,9 @@ bool Display::advance(unsigned dots) {
         int end = lineEnd;
         if (line_ < height) {
             if (dot_ < 80) end = 80;
-            // The final pixel can still be affected by a palette write at
-            // the start of HBlank. Register writes retire four dots later.
-            else if (dot_ < drawEnd_ + 6) end = drawEnd_ + 6;
+            // The last pixel can still see a palette write retiring up to
+            // eight dots into HBlank, for example during a battle flash.
+            else if (dot_ < compositionDot()) end = compositionDot();
         }
         const int length = std::min(int(dots), end - dot_);
         dots -= unsigned(length);
@@ -93,11 +93,11 @@ void Display::selectObjects(int y) {
     }
 }
 
-int Display::beamX() const {
+int Display::beamX(int phase) const {
     // Account for initial tile fetch, partial-tile scrolling and the write
     // bus phase. Restarting the fetcher for the window and for objects
     // postpones the pixels to their right.
-    int x = dot_ - 98 - (scrollX & 7);
+    int x = dot_ + phase - 98 - (scrollX & 7);
     const int windowLeft = std::max(0, int(lineWindowX_) - 7);
     if ((control & 0x21) == 0x21 && windowStarted_ && x > windowLeft)
         x = std::max(windowLeft, x - 6);
@@ -112,15 +112,17 @@ int Display::beamX() const {
 
 void Display::setPalette(unsigned index, Byte value) {
     Byte& current = index == 0 ? background : (index == 1 ? object0 : object1);
-    if (enabled() && line_ < height && dot_ >= 80 && dot_ < drawEnd_ + 6 && current != value) {
+    if (enabled() && line_ < height && dot_ >= 80 && dot_ < compositionDot() && current != value) {
         auto& line = palettes_[index];
         if (!line.split) line.value.fill(current);
         line.split = true;
-        // A DMG background write mixes both palettes on the boundary dot.
-        // Object pixels immediately see the new palette.
-        const int boundary = beamX() - 1;
-        if (index == 0 && boundary >= 0 && boundary < width)
-            line.value[boundary] = Byte(current | value);
+        // A background write mixes both palettes on the output dot.
+        // While a sprite fetch stalls the beam no pixel leaves the FIFO.
+        // The next pixel then sees the new palette without mixing.
+        const int previous = beamX(-1);
+        const int boundary = std::min(width - 1, previous);
+        if (index == 0 && boundary >= 0)
+            line.value[boundary] = previous == beamX() ? value : Byte(current | value);
         const int first = std::clamp(boundary + int(index == 0), 0, width);
         std::fill(line.value.begin() + first, line.value.end(), value);
     }
@@ -130,7 +132,11 @@ void Display::setPalette(unsigned index, Byte value) {
 void Display::setWindowX(Byte value) {
     // Once a row of the window has started, a horizontal shake changes
     // the next row. Do not shift pixels already scanned out.
-    if (dot_ < 80 || beamX() < int(lineWindowX_) - 7) lineWindowX_ = value;
+    if (dot_ < 80) lineWindowX_ = value;
+    else if (const int beam = beamX(); beam < int(lineWindowX_) - 7) {
+        // The trigger has already been checked at this position.
+        lineWindowX_ = (beam < std::max(0, int(value) - 7)) ? value : 167;
+    }
     windowX = value;
 }
 

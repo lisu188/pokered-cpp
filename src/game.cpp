@@ -106,7 +106,7 @@ Byte Game::joypad() const {
 Byte Game::read(Word address) {
     if (address < 0x4000) return program_.data[address];
     if (address < 0x8000) return program_.data[bank * bankSize + (address & 0x3fff)];
-    if (address < 0xa000) return display.tiles[address - 0x8000];
+    if (address < 0xa000) return display.vramAllowed() ? display.tiles[address - 0x8000] : Byte(0xff);
     if (address < 0xc000)
         return ramEnabled && ramBank < 4 ? sram[ramBank * 8192 + (address & 0x1fff)] : Byte(0xff);
     if (address < 0xfe00) return ram[address & 0x1fff];
@@ -123,8 +123,9 @@ void Game::write(Word address, Byte value) {
         if (!bank) bank = 1;
     } else if (address < 0x6000) ramBank = value;
     else if (address < 0x8000) return; // No real-time clock on this cartridge.
-    else if (address < 0xa000) display.tiles[address - 0x8000] = value;
-    else if (address < 0xc000) {
+    else if (address < 0xa000) {
+        if (display.vramAllowed()) display.tiles[address - 0x8000] = value;
+    } else if (address < 0xc000) {
         if (ramEnabled && ramBank < 4) sram[ramBank * 8192 + (address & 0x1fff)] = value;
     } else if (address < 0xfe00) ram[address & 0x1fff] = value;
     else if (address < 0xfea0) display.objects[address - 0xfe00] = value;

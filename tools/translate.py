@@ -159,18 +159,47 @@ def write_if_changed(path, content):
         path.write_bytes(encoded)
 
 
+def preserve_data_reads(source, data):
+    """Keep mapped bytes that the original game also reads through data pointers."""
+    # A failed comparison against the first tile retries on the last byte
+    # of the pair, one byte early. The search can pass the actual terminator.
+    # Trace the longest possible miss for each tileset and standing tile.
+    for base in (0x0c7e, 0x0ca0):
+        end = base
+        for tileset in range(24):
+            for standing in range(256):
+                pos = base
+                while pos < 0x4000 and source[pos] != 0xff:
+                    pos += 2 if source[pos] == tileset and source[pos + 1] == standing else 3
+                if pos >= 0x4000:
+                    raise ValueError("Unterminated pair collision search")
+                end = max(end, pos + 1)
+        data[base:end] = source[base:end]
+
+    # LoadGymLeaderAndCityName performs fixed-width copies even after a text
+    # terminator. In several gyms these overlap the following instructions.
+    names = ((0x12, 0x4930, 0x493d), (0x17, 0x43ad, 0x43b9),
+             (0x17, 0x46d9, 0x46e7), (0x17, 0x4a55, 0x4a64),
+             (0x17, 0x5033, 0x5040), (0x1d, 0x48bf, 0x48cd),
+             (0x1d, 0x5465, 0x5472), (0x1d, 0x577b, 0x578b))
+    for bank, city, leader in names:
+        for address, width in ((city, 17), (leader, 11)):
+            pos = offset(bank, address)
+            data[pos:pos + width] = source[pos:pos + width]
+
+    # Two additional name copies and the Card Key's tile ID read.
+    for bank, start, end in ((1, 0x45b6, 0x45bc), (1, 0x6b21, 0x6b2f),
+                             (3, 0x4586, 0x4587)):
+        pos = offset(bank, start)
+        data[pos:pos + end - start] = source[pos:pos + end - start]
+
+
 def generate(rom, layout_path, directory):
     source = source_bytes(rom)
     layout = read_layout(layout_path)
     data, parts, entries, edges = lift(source, layout)
     checks = validate_flow(source, entries, offset, size)
-    # Three intentional dual uses. Two fixed-width name copies extend past
-    # their terminators into the start of the next routine. Card Key reads
-    # the first byte of GetTileAndCoordsInFrontOfPlayer as a tile ID.
-    for bank, start, end in ((1, 0x45b6, 0x45bc), (1, 0x6b21, 0x6b2f),
-                             (3, 0x4586, 0x4587)):
-        pos = offset(bank, start)
-        data[pos:pos + end - start] = source[pos:pos + end - start]
+    preserve_data_reads(source, data)
     byte_count = sum(end - start for _, start, end, _ in layout)
     if not {(0, 0x100), (0, 0x2024), (0, 0xff80), (0x1c, 0x7847)} <= entries:
         raise ValueError("incomplete layout")

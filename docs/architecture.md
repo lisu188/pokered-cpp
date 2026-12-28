@@ -28,7 +28,12 @@ python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.ts
 - `bank64.cpp` contains the ten-byte transfer routine executed in high RAM.
 - `assets.cpp` holds private data and the compiled function table. The
   generator removes mapped instruction bytes except for narrowly identified
-  data reads that overlap code. The source of the high-RAM copy remains data.
+  data reads that overlap code. Examples include fixed-width Gym name copies
+  and a tile-pair collision scan. When the standing tile matches the first
+  tile in a pair but the destination differs, the scan retries one byte
+  early. A misaligned scan can enter the following routine. The build step
+  traces those reads through the final sentinel. The source of the high-RAM
+  copy also remains data.
 - `translation.txt` records the input fingerprint and checks performed.
 
 ## Address map
@@ -63,7 +68,7 @@ bank, PC, registers and game state.
 | [tools/translate.py](../tools/translate.py) | Layout validation, scheduling boundaries, function dispatch, and private data generation |
 | [src/game.cpp](../src/game.cpp) | Registers, memory banks, interrupts, timer, and time progression |
 | [src/native.cpp](../src/native.cpp) | Select handwritten implementations by call address |
-| [src/overworld.cpp](../src/overworld.cpp) | Player inputs, passability, map scrolling, flags, and play time |
+| [src/overworld.cpp](../src/overworld.cpp) | Player inputs, passability, tile pairs, map scrolling, flags, and play time |
 | [src/battle.cpp](../src/battle.cpp) | Opponent party, HP bar, type matchups, and badge boosts |
 | [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC |
 | [src/math.cpp](../src/math.cpp) | Arithmetic helpers and battery checksum |
@@ -80,7 +85,10 @@ flags, memory side effects, the stack, return address and elapsed clocks.
 Add cases to [tests/routines.cpp](../tests/routines.cpp) when adding one.
 
 The display is a 160 by 144 shade buffer. The desktop scales by whole
-pixels and centers the result. The application advances by 70,224 clocks
+pixels and centers the result. VRAM is unavailable to the CPU during
+pixel transfer. Reads return `0xff` and writes are ignored. The display
+keeps track of palette and window changes within each scanline.
+The application advances by 70,224 clocks
 per host game frame at 4,194,304 clocks per second. The independent
 comparison uses clock timestamps because disabling and restarting the
 LCD can change where another implementation returns a frame.

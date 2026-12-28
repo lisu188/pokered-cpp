@@ -7,6 +7,7 @@ namespace red {
 bool Game::nativeRoutine(Word& next) {
     switch (pc) {
     case 0x0c15: return routines::passable(*this, next);
+    case 0x0c4a: return routines::tilePairCollision(*this, next);
     case 0x0e65: case 0x0e6f: case 0x0e79: case 0x0e85:
         return routines::scrollMap(*this, next);
     case 0x2b7f: return routines::countBits(*this, next);

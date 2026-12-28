@@ -80,6 +80,17 @@ int main() try {
         g.write16(0xd530, 0x1735);
         g.write(0xcfc6, Byte(n));
     });
+    for (Word table : {0x0c7e, 0x0ca0}) {
+        compare(1, 0x0c4a, 1024, [table](Game& g, int n) {
+            g.r.hl(table);
+            g.write(0xd367, n & 256 ? 17 : 3);
+            g.write(0xcf0e, Byte(n));
+            g.write(0xcfc6, n & 512 ? (n & 256 ? 5 : 0x2e) : 0x20);
+        });
+    }
+    // Forest movement depends on a scan through the next region of code.
+    if (translatedProgram().data[0x0dca] != 0xff)
+        throw std::runtime_error("Missing collision scan end marker");
     compare(15, 0x6e19, 1024, [](Game& g, int n) {
         g.write(0xd12b, n >= 768 ? 4 : 0);
         g.write(0xd356, Byte(n));

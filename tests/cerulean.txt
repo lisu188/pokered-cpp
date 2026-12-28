@@ -1,0 +1,423 @@
+# Continue in Pewter, cross Route 3, evolve the starter, choose a fossil
+# in Mt. Moon and save outside the Cerulean City Pokémon Center.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d356=1 d18c=14 d16d=38 d320=234
+right 106
+wait 22
+up 122
+wait 22
+right 186
+wait 22
+right 10
+wait 22
+up 26
+wait 22
+right 106
+wait 22
+right 116
+wait 48
+right 74
+wait 22
+up 58
+wait 22
+right 74
+wait 146
+a 5 222 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+right 74
+wait 22
+right 26
+wait 146
+a 5 302 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+right 26
+wait 22
+up 26
+wait 22
+right 170
+wait 22
+left 10
+wait 146
+a 5 222 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+left 10
+wait 22
+down 26
+wait 22
+right 58
+wait 22
+right 42
+wait 146
+a 5 362 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+right 42
+wait 22
+up 10
+wait 22
+right 74
+wait 22
+down 42
+wait 22
+down 26
+wait 146
+a 5 202 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+down 26
+wait 22
+right 154
+wait 22
+right 58
+wait 146
+a 5 162 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+right 58
+wait 22
+up 42
+wait 22
+right 186
+wait 22
+down 10
+wait 22
+right 10
+wait 22
+down 58
+wait 22
+right 122
+wait 22
+up 26
+wait 22
+right 26
+wait 22
+up 58
+wait 146
+up 122
+wait 43
+right 42
+wait 22
+up 154
+wait 22
+left 10
+wait 22
+up 10
+wait 22
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+@ evolved d164=178
+right 106
+wait 22
+up 20
+wait 156
+up 202
+wait 22
+left 58
+wait 22
+up 10
+wait 22
+left 10
+wait 146
+a 5 65 7
+left 10
+wait 146
+right 170
+wait 22
+right 10
+wait 22
+up 186
+wait 22
+right 138
+wait 146
+a 5 162 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+right 42
+wait 22
+up 58
+wait 22
+left 250
+wait 146
+a 5 262 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+left 250
+wait 146
+a 5 65 7
+left 202
+wait 146
+a 5 65 7
+left 106
+wait 22
+down 138
+wait 22
+down 26
+wait 22
+down 10
+wait 146
+a 5 262 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+down 10
+wait 22
+left 138
+wait 22
+left 10
+wait 22
+up 186
+wait 146
+a 5 162 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+up 106
+wait 22
+left 10
+wait 146
+a 5 362 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+left 10
+wait 22
+up 42
+wait 22
+right 10
+wait 146
+down 186
+wait 22
+down 10
+wait 22
+right 250
+wait 22
+right 10
+wait 157
+right 26
+wait 22
+up 42
+wait 22
+right 58
+wait 22
+down 26
+wait 22
+right 90
+wait 22
+up 26
+wait 22
+right 42
+wait 157
+a 5 29 7
+a 5
+wait 33
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 24 7
+b 5
+wait 62
+right 10
+wait 22
+down 154
+wait 22
+down 10
+wait 22
+left 58
+wait 22
+down 106
+wait 22
+left 330
+wait 22
+left 10
+wait 22
+up 234
+wait 157
+a 5 17 7
+a 5
+wait 33
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 24 7
+b 5
+wait 62
+up 170
+wait 157
+a 5 22 7
+a 5
+wait 33
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 24 7
+b 5
+wait 62
+up 106
+wait 22
+up 26
+wait 157
+a 5 222 7
+a 5
+wait 47
+b 5 21 7
+b 5
+wait 57
+left 10
+wait 22
+up 42
+wait 22
+right 26
+wait 22
+up 186
+wait 428
+a 5 65 7
+a 5
+wait 33
+a 6
+wait 28
+down 5 2 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 377 7
+a 5
+wait 47
+b 5 49 7
+b 5
+wait 53
+@ nerd d18c=20 d356=1
+right 10
+wait 22
+up 26
+wait 22
+left 10
+wait 22
+up 4
+wait 15
+a 5 35 7
+b 5 59 7
+b 5
+wait 57
+up 42
+wait 22
+left 138
+wait 22
+left 10
+wait 22
+down 42
+wait 22
+right 26
+wait 157
+right 58
+wait 157
+right 502
+wait 30
+down 58
+wait 22
+right 186
+wait 22
+right 10
+wait 22
+up 26
+wait 22
+right 202
+wait 22
+right 10
+wait 22
+left 26
+wait 22
+down 53
+wait 20
+right 26
+wait 22
+down 42
+wait 22
+right 42
+wait 22
+up 58
+wait 22
+right 186
+wait 22
+right 10
+wait 157
+right 180
+wait 36
+@ cerulean d35e=3 d322=41
+down 10
+wait 22
+right 138
+wait 22
+right 10
+wait 22
+up 10
+wait 22
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+@ healed d16d=58
+start 6
+wait 60
+down 5 4 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=3 d164=178 d18c=20 d16d=58 d356=1 d322=41

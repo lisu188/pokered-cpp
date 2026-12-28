@@ -8,6 +8,7 @@ namespace red::routines {
 bool joypad(Game& g, Word& next);
 bool scrollMap(Game& g, Word& next);
 bool passable(Game& g, Word& next);
+bool tilePairCollision(Game& g, Word& next);
 bool badgeBoosts(Game& g, Word& next);
 bool divideBytes(Game& g, Word& next);
 bool inputCountdown(Game& g, Word& next);
