@@ -6,24 +6,39 @@ namespace red {
 // interrupt boundaries and doubles as an independent differential test.
 bool Game::nativeRoutine(Word& next) {
     switch (pc) {
+    case 0x0082: return routines::clearSprites(*this, next);
+    case 0x00b5: case 0x3913: return routines::copyData(*this, next);
     case 0x0c15: return routines::passable(*this, next);
     case 0x0c4a: return routines::tilePairCollision(*this, next);
     case 0x0e65: case 0x0e6f: case 0x0e79: case 0x0e85:
         return routines::scrollMap(*this, next);
+    case 0x18c4: return routines::clearScreenArea(*this, next);
     case 0x2b7f: return routines::countBits(*this, next);
+    case 0x34bf: case 0x34c7: case 0x34e4: return routines::checkCoordinates(*this, next);
+    case 0x3442: case 0x350c: return routines::scriptedSteps(*this, next);
     case 0x366b: return routines::divideBytes(*this, next);
+    case 0x36e0: return routines::fillMemory(*this, next);
     case 0x3a7d: case 0x3a87: return routines::addStrides(*this, next);
     case 0x3df9: return routines::healthColor(*this, next);
     case 0x4000: return bank == 3 && routines::joypad(*this, next);
+    case 0x435f: return bank == 3 && routines::findWarp(*this, next);
+    case 0x4589: case 0x45be: return bank == 3 && routines::lookAhead(*this, next);
     case 0x464f: return bank == 15 && routines::opponentParty(*this, next);
+    case 0x4787: return bank == 28 && routines::warpPad(*this, next);
     case 0x4df1: return bank == 6 && routines::playTime(*this, next);
     case 0x4e04: return bank == 3 && routines::addItem(*this, next);
     case 0x4e36: return bank == 6 && routines::inputCountdown(*this, next);
+    case 0x6038: return bank == 15 && routines::criticalThreshold(*this, next);
+    case 0x6080: return bank == 15 && routines::resolveCritical(*this, next);
     case 0x6449: return bank == 15 && routines::typeEffectiveness(*this, next);
+    case 0x66fd: return bank == 20 && routines::lookAhead(*this, next);
+    case 0x6d27: case 0x6d64: return bank == 15 && routines::statusPenalty(*this, next);
     case 0x6e19: return bank == 15 && routines::badgeBoosts(*this, next);
     case 0x7669: return bank == 3 && routines::flags(*this, next);
+    case 0x7820: case 0x7839: return bank == 3 && routines::adjustAmount(*this, next);
     case 0x7856: case 0x7858: return bank == 28 && routines::checksum(*this, next);
     case 0x78a8: return bank == 3 && routines::bagQuantity(*this, next);
+    case 0x79a0: return bank == 3 && routines::npcDirections(*this, next);
     case 0x7d41: return bank == 13 && routines::multiply(*this, next);
     default: break;
     }

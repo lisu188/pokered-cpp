@@ -1,5 +1,5 @@
-# Reload the Celadon save. Verify both party members, all four badges and the bag.
+# Resume in Viridian City with all eight badges and TM27.
 wait 550
 a 6 70 6
 wait 120
-@ continued d35e=6 d163=2 d164=180 d165=165 d18c=36 d356=15 d173=163 d176=15 d32e=221
+@ continued d35e=1 d163=5 d164=180 d168=75 d18c=51 d356=255 d173=91 d340=227

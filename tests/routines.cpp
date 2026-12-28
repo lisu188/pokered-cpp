@@ -68,6 +68,111 @@ void compare(Byte bank, Word address, int cases, Setup setup) {
 
 int main() try {
     auto keep = [](Game&, int) {};
+    for (Word pc : {0x6d27, 0x6d64})
+        compare(15, pc, 4096, [pc](Game& g, int n) {
+            const bool player = n & 1;
+            const Word address = Word((player ? 0xd025 : 0xcff6) + (pc == 0x6d27 ? 4 : 0));
+            g.write(0xfff3, Byte(player));
+            g.write(player ? 0xd018 : 0xcfe9, n & 2 ? 0x50 : 0x08);
+            g.write(address, hi(Word(n / 4)));
+            g.write(Word(address + 1), lo(Word(n / 4)));
+        });
+    compare(15, 0x6038, 4096, [](Game& g, int n) {
+        const bool enemy = n & 256;
+        const Word power = enemy ? 0xcfce : 0xcfd4;
+        g.write(0xffb8, 15);
+        g.write(0xfff3, Byte(enemy));
+        g.write(0xd12b, 0);
+        g.write(0xd0bc, Byte(n));
+        g.write(power, n % 31 ? 60 : 0);
+        g.write(enemy ? 0xd068 : 0xd063, n & 512 ? 4 : 0);
+        g.write(Word(power - 2), n & 1024 ? g.read(Word(0x608e + n % 4)) : Byte(n));
+    });
+    compare(15, 0x6080, 1536, [](Game& g, int n) {
+        g.r.a = Byte(n);
+        const Byte roll = Byte((g.r.a << 3) | (g.r.a >> 5));
+        const Byte thresholds[] = {0, 1, 255, roll, Byte(roll - 1), Byte(roll + 1)};
+        g.r.b = thresholds[n / 256];
+        g.write(0xd05e, 0);
+    });
+    for (Word pc : {0x4589, 0x45be, 0x66fd})
+        compare(pc == 0x66fd ? 20 : 3, pc, 1024, [](Game& g, int n) {
+            g.write(0xc109, Byte((n / 256) * 4));
+            g.write(0xd361, Byte(n));
+            g.write(0xd362, Byte(255 - n));
+        });
+    compare(3, 0x435f, 528, [](Game& g, int n) {
+        const int count = n % 33;
+        const int goal = n / 33;
+        g.write(0xd3ae, Byte(count));
+        g.write(0xd361, 30);
+        g.write(0xd362, 14);
+        for (int i = 0; i < count; ++i) {
+            g.write(Word(0xd3af + 4 * i), i == goal || (i & 1) ? 30 : arbitrary());
+            g.write(Word(0xd3b0 + 4 * i), i == goal ? 14 : arbitrary());
+        }
+    });
+    compare(28, 0x4787, 1280, [](Game& g, int n) {
+        const Word entry = Word(0x47a9 + 3 * ((n / 256) % 4));
+        g.write(0xd367, n >= 1024 ? Byte(n) : g.read(entry));
+        g.write(0xc45c, Byte(n));
+    });
+    // Read spinner coordinates from each translated table, exercising
+    // both actual paths and near misses without embedding any route data.
+    for (Word table : {0x4e6d, 0x526b}) {
+        compare(17, 0x3442, 128, [table](Game& g, int n) {
+            g.r.hl(table);
+            Word entry = table;
+            for (int i = 0; i < (n % 64); ++i) {
+                entry += 4;
+                if (g.read(entry) == 0xff) entry = table;
+            }
+            g.r.b = g.read(entry);
+            g.r.c = n < 64 ? g.read(Word(entry + 1)) : 250;
+        });
+    }
+    compare(17, 0x350c, 28, [](Game& g, int n) {
+        const Word p = Word(0x4e6d + n * 4 + 2);
+        g.r.hl(0xccd3);
+        g.r.de(pair(g.read(Word(p + 1)), g.read(p)));
+    });
+    compare(3, 0x79a0, 360, [](Game& g, int n) {
+        const auto size = Byte(n % 60 + 1);
+        g.write(0xff95, size);
+        for (int i = 0; i < size; ++i)
+            g.write(Word(0xcc97 + i), n < 240 ? g.read(Word(0x79d2 + (n / 60) * 2)) : arbitrary());
+    });
+    compare(1, 0x0082, 1, keep);
+    for (Word pc : {0x00b5, 0x3913})
+        compare(1, pc, 384, [pc](Game& g, int n) {
+            const Word count = Word(n % 128 * 5 + 1);
+            g.r.hl(n < 128 ? 0x31f8 : 0xc5e0);
+            g.r.de(n < 256 ? 0xd000 : 0xc5e7);
+            g.r.bc(pc == 0x00b5 ? count : Word(g.r.hl() + count));
+        });
+    compare(1, 0x36e0, 256, [](Game& g, int n) {
+        g.r.hl(0xc300);
+        g.r.bc(Word(1 + 6 * n));
+    });
+    compare(1, 0x18c4, 360, [](Game& g, int n) {
+        g.r.hl(0xc3a0);
+        g.r.b = Byte(n / 20 + 1);
+        g.r.c = Byte(n % 20 + 1);
+    });
+    for (Word pc : {0x7820, 0x7839})
+        compare(3, pc, 1024, [](Game& g, int n) {
+            const auto digits = [] {
+                const int tens = arbitrary() % 10;
+                return Byte(16 * tens + arbitrary() % 10);
+            };
+            g.r.hl(0xff9f);
+            g.r.de(0xd349);
+            g.r.c = Byte(n % 8 + 1);
+            for (int i = 0; i < g.r.c; ++i) {
+                g.write(Word(g.r.hl() - i), n < 16 ? Byte(i == 0) : digits());
+                g.write(Word(g.r.de() - i), n < 8 ? 0 : (n < 16 ? 0x99 : digits()));
+            }
+        });
     compare(1, 0x015f, 256, [](Game& g, int n) { g.keys = Byte(n); });
     compare(1, 0xff80, 8, keep);
     for (Word pc : {0x0e65, 0x0e6f, 0x0e79, 0x0e85})
@@ -177,6 +282,31 @@ int main() try {
     });
     for (const Word pc : {0x3a7d, 0x3a87})
         compare(1, pc, 256, [](Game& g, int n) { g.r.a = Byte(n); });
+    for (Word pc : {0x34bf, 0x34c7, 0x34e4}) {
+        compare(24, pc, 1024, [](Game& g, int n) {
+            const Byte x = Byte(n), y = Byte(n / 4);
+            const Byte id = Byte(n % 16);
+            g.r.b = y;
+            g.r.c = x;
+            g.write(0xd361, y);
+            g.write(0xd362, x);
+            g.write(0xff8c, id);
+            g.write(Word(0xc204 + id * 16), Byte(y + 4));
+            g.write(Word(0xc205 + id * 16), Byte(x + 4));
+            if (n % 4 == 0) {
+                g.r.hl(0x455e);  // Tower rival event, including its unusual terminator
+                return;
+            }
+            g.r.hl(0xc520);
+            const int count = n % 35;
+            for (int i = 0; i < count; ++i) {
+                const bool match = (n & 1) && i == count - 1;
+                g.write(Word(0xc520 + 2 * i), match || i % 2 ? y : Byte(y ^ 1));
+                g.write(Word(0xc521 + 2 * i), match ? x : Byte(x ^ 1));
+            }
+            g.write(Word(0xc520 + 2 * count), 0xff);
+        });
+    }
     compare(28, 0x7856, 10, [](Game& g, int n) {
         constexpr std::array<Word, 10> sizes{1, 2, 12, 255, 256, 257, 512, 2048, 2955, 4000};
         g.ramEnabled = true;

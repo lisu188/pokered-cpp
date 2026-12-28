@@ -1,0 +1,205 @@
+# Move the trainer into the south aisle, ride the arrows to Giovanni,
+# reorder moves during battle and earn the eighth badge.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=8 d168=75 d356=127 d18c=49
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5 3 17
+a 6
+wait 66
+a 6
+wait 212
+up 6
+wait 27
+a 6
+wait 430
+@ viridian d35e=1
+left 58
+wait 22
+up 346
+wait 22
+right 90
+wait 22
+up 10
+wait 22
+right 26
+wait 22
+up 10
+wait 22
+right 122
+wait 22
+right 10
+wait 22
+down 74
+wait 22
+left 42
+wait 22
+up 32
+wait 160
+@ gym d35e=45
+left 26
+wait 22
+up 58
+wait 22
+up 26
+wait 97
+left 10
+wait 22
+up 58
+wait 22
+right 26
+wait 22
+up 42
+wait 22
+left 10
+wait 167
+a 5 19 37
+a 5
+wait 63
+a 5 236 7
+b 5 25 7
+b 5
+wait 62
+up 10
+wait 22
+left 42
+wait 22
+down 10
+wait 22
+left 26
+wait 22
+up 26
+wait 22
+up 10
+wait 167
+a 5 19 37
+a 5
+wait 63
+a 5 236 7
+b 5 25 7
+b 5
+wait 62
+up 10 8 167
+@ guards d362=10 d361=4 d18c=50
+down 10
+wait 22
+right 42
+wait 22
+up 10
+wait 22
+right 26
+wait 22
+down 42
+wait 167
+left 26
+wait 22
+down 58
+wait 22
+right 10
+wait 22
+down 26
+wait 167
+right 74
+wait 22
+up 42
+wait 610
+up 10
+wait 684
+@ spinner d35e=45 d362=11 d361=1
+left 58
+wait 22
+down 42
+wait 22
+left 74
+wait 22
+left 10
+wait 22
+up 26
+wait 22
+up 5
+wait 19
+a 5 65 7
+a 5 11 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 3 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 537 7
+a 5
+wait 47
+a 5 55 7
+b 5 36 7
+b 5
+wait 64
+@ earth d356=255 d173=91 d18c=51 d340=227
+down 26
+wait 22
+right 74
+wait 22
+up 42
+wait 22
+right 42
+wait 22
+right 10
+wait 22
+down 17
+wait 550
+up 12
+wait 19
+right 14
+wait 21
+down 17
+wait 610
+down 26
+wait 22
+left 10
+wait 22
+down 58
+wait 22
+down 40
+wait 158
+right 26
+wait 22
+up 74
+wait 22
+left 154
+wait 22
+down 26
+wait 22
+left 90
+wait 22
+down 330
+wait 22
+down 10
+wait 22
+right 58
+wait 164
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+start 6
+wait 60
+down 5 4 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=1 d163=5 d16d=163 d18c=51 d356=255 d340=227

@@ -1,0 +1,527 @@
+# Find the Secret Key by toggling the mansion statues. Use Dig to
+# return, open all six Gym gates with quiz answers and earn the Volcano Badge.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=8 d168=75 d356=63 d18c=48
+right 106
+wait 22
+up 122
+wait 22
+up 10
+wait 22
+left 186
+wait 176
+@ locked d35e=8 d362=18 d361=4
+b 6 17 7
+b 6
+wait 79
+left 10
+wait 22
+left 106
+wait 22
+up 10
+wait 22
+left 106
+wait 22
+up 25
+wait 156
+@ mansion d35e=165
+up 266
+wait 167
+a 5 7 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 106
+wait 167
+a 5 9 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 58
+wait 167
+right 74
+wait 22
+up 106
+wait 22
+left 58
+wait 22
+up 42
+wait 167
+down 10
+wait 22
+right 74
+wait 22
+down 42
+wait 22
+left 10
+wait 167
+up 5
+wait 16
+a 5
+wait 168
+a 5
+wait 136
+a 6
+wait 155
+b 5 14 7
+b 5
+wait 67
+@ switch d35e=215 d796=1
+down 10
+wait 167
+a 5 9 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+right 58
+wait 22
+down 58
+wait 22
+right 42
+wait 22
+down 42
+wait 535
+@ fall d35e=165 d362=16 d361=14
+wait 1
+down 42
+wait 22
+left 42
+wait 167
+a 5 20 37
+a 5
+wait 63
+a 5 172 7
+b 5 25 7
+b 5
+wait 62
+left 42
+wait 22
+down 42
+wait 22
+right 122
+wait 167
+a 5 9 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+down 10
+wait 22
+right 26
+wait 22
+down 26
+wait 167
+@ basement d35e=216
+left 26
+wait 22
+up 106
+wait 22
+left 58
+wait 22
+down 58
+wait 22
+right 26
+wait 22
+down 106
+wait 22
+up 10
+wait 22
+left 26
+wait 22
+down 42
+wait 22
+right 10
+wait 167
+up 5
+wait 16
+a 5
+wait 168
+a 5
+wait 136
+a 6
+wait 155
+b 5 14 7
+b 5
+wait 67
+@ door d35e=216 d796=0
+left 58
+wait 22
+up 58
+wait 22
+left 26
+wait 22
+up 106
+wait 167
+a 5 6 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 106
+wait 22
+right 186
+wait 22
+down 42
+wait 22
+right 42
+wait 22
+up 186
+wait 167
+a 5 7 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 90
+wait 22
+left 26
+wait 22
+up 26
+wait 167
+a 5 8 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 26
+wait 22
+left 58
+wait 167
+up 5
+wait 16
+a 5
+wait 168
+a 5
+wait 136
+a 6
+wait 155
+b 5 14 7
+b 5
+wait 67
+@ open d35e=216 d796=1
+right 58
+wait 22
+down 42
+wait 22
+left 298
+wait 167
+a 5 9 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+left 10
+wait 22
+down 106
+wait 22
+left 10
+wait 22
+down 26
+wait 22
+right 10
+wait 167
+up 5
+wait 16
+a 6 28 7
+b 5 14 7
+b 5
+wait 67
+@ key d35e=216 d33c=43
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+a 6
+wait 56
+down 5
+wait 17
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 332
+@ dig d35e=8
+wait 142
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+right 106
+wait 22
+up 122
+wait 22
+up 10
+wait 22
+up 22
+wait 154
+@ gym d35e=166 d356=63
+right 26
+wait 22
+up 138
+wait 22
+left 42
+wait 22
+up 10
+wait 22
+up 5
+wait 16
+a 6 14 23
+a 6
+wait 89
+a 6
+wait 137
+b 6 24 7
+b 6
+wait 77
+right 10
+wait 22
+up 10
+wait 22
+right 26
+wait 22
+up 90
+wait 22
+left 90
+wait 22
+down 10
+wait 22
+left 26
+wait 22
+up 5
+wait 16
+a 6 15 23
+a 6
+wait 89
+down 6
+wait 23
+a 6
+wait 137
+b 6 24 7
+b 6
+wait 77
+down 42
+wait 22
+right 26
+wait 22
+down 26
+wait 22
+left 26
+wait 22
+down 10
+wait 22
+left 10
+wait 22
+up 5
+wait 16
+a 6 13 23
+a 6
+wait 89
+down 6
+wait 23
+a 6
+wait 137
+b 6 24 7
+b 6
+wait 77
+down 42
+wait 22
+right 42
+wait 22
+down 26
+wait 22
+left 26
+wait 22
+down 10
+wait 22
+left 10
+wait 22
+up 5
+wait 16
+a 6 16 23
+a 6
+wait 89
+down 6
+wait 23
+a 6
+wait 137
+b 6 24 7
+b 6
+wait 77
+down 26
+wait 22
+left 122
+wait 22
+up 26
+wait 22
+up 5
+wait 16
+a 6 16 23
+a 6
+wait 89
+a 6
+wait 137
+b 6 24 7
+b 6
+wait 77
+right 10
+wait 22
+up 10
+wait 22
+right 26
+wait 22
+up 74
+wait 22
+down 10
+wait 22
+left 42
+wait 22
+up 10
+wait 22
+up 5
+wait 16
+a 6 13 23
+a 6
+wait 89
+down 6
+wait 23
+a 6
+wait 137
+b 6 24 7
+b 6
+wait 77
+@ quiz d35e=166 d362=1 d361=8
+right 10
+wait 22
+up 10
+wait 22
+right 26
+wait 22
+up 42
+wait 22
+left 10
+wait 22
+up 6
+wait 17
+a 5 462 7
+a 5
+wait 47
+a 5 50 7
+b 5 41 7
+b 5
+wait 72
+@ volcanobadge d356=127 d33e=238
+down 10
+wait 22
+right 26
+wait 22
+down 170
+wait 22
+down 10
+wait 22
+right 122
+wait 22
+right 10
+wait 22
+up 234
+wait 22
+up 10
+wait 22
+right 74
+wait 22
+down 250
+wait 22
+down 10
+wait 22
+left 26
+wait 22
+down 45
+wait 153
+down 122
+wait 22
+left 106
+wait 164
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+start 6
+wait 60
+down 5 4 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=8 d163=5 d16d=156 d18c=49 d356=127 d33e=238

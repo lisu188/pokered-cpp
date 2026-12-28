@@ -95,6 +95,12 @@ with `--hidden --frames 800 --scale 3 --screenshot frame.bmp`.
 
 ## Development
 
+To find a routine after building, open `build/translated/INDEX.md`. It
+lists symbols, addresses and C++ source locations. For example, search for
+`OverworldLoop` to find the main movement loop. The companion `MEMORY.md`
+links to reads and writes of named game state and hardware registers.
+Search the C++ files for `mem::wCurMap` to follow the current map.
+
 - [Translation and runtime](docs/architecture.md) covers the address map,
   generated sources, handwritten game logic and timing.
 - [Verification](docs/verification.md) explains the test recordings, build

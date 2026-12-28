@@ -9,11 +9,13 @@ import sys
 from collections import defaultdict
 
 from sm83 import decode, size, word
+from memory_names import MemoryNames, read_memory
 from validate_flow import validate_flow
 
 SHA256 = "5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b"
 PREFIX = """// Private generated file. Do not redistribute.
 #include "red/game.hpp"
+#include "memory.hpp"
 
 namespace red::translated {
 """
@@ -93,13 +95,56 @@ def lift(source, layout):
     return data, parts, entries, edges
 
 
-def bank_source(bank, parts):
+def function_name(bank, start, title):
+    return f"b{bank:02x}_{start:04x}_{title}"
+
+
+def destinations(parts):
+    """Map instructions to the C++ functions that contain them."""
+    result = {}
+    for bank, regions in parts.items():
+        for title, ops in regions:
+            name = function_name(bank, ops[0][0], title)
+            for pc, _, _ in ops:
+                result[bank, pc] = name
+    return result
+
+
+def direct_target(symbols, bank, pc):
+    if pc is None:
+        return None
+    if pc < 0x4000:
+        bank = 0
+    elif pc >= 0xff80:
+        bank = 64
+    elif bank in (0, 64):
+        # The active switchable bank is only known at runtime.
+        return None
+    return symbols.get((bank, pc))
+
+
+def source_index(rows):
+    lines = ["# Translated C++ functions", "",
+             "Search for a symbol or a hexadecimal bank and address. The file names use",
+             "decimal bank numbers. HRAM is the short routine copied into high RAM.",
+             "Large routines have multiple entries. Each link points to a C++ definition.",
+             "", "| Symbol | Address | Source and line |", "| --- | --- | --- |"]
+    for title, bank, address, line in sorted(rows, key=lambda row: (row[0].lower(), *row[1:])):
+        location = f"{bank:02x}" if bank < 64 else "HRAM"
+        filename = f"bank{bank:02d}.cpp"
+        lines.append(f"| `{title}` | `{location}:{address:04x}` | [{filename} L{line}]({filename}#L{line}) |")
+    return "\n".join(lines) + "\n"
+
+
+def bank_source(bank, parts, symbols=None, index=None, memory=None):
     body = [PREFIX]
     regions = []
     for title, ops in parts:
         start = ops[0][0]
         end = ops[-1][1]
-        name = f"b{bank:02x}_{start:04x}_{title}"
+        name = function_name(bank, start, title)
+        if index is not None:
+            index.append((title, bank, start, len(body) + PREFIX.count("\n") + 1))
         regions.append((start, end, name))
         body += [f"static Word {name}(Game& g, Word entry) {{",
                  "    auto& r = g.r;", "    switch (entry) {"]
@@ -109,15 +154,20 @@ def bank_source(bank, parts):
             # Two earlier checksum writes in the same save are intermediate.
             if bank == 0x1c and pc in (0x7847, 0x7b8e):
                 body.append("        g.markSaved();")
+            code = ins.body
+            if memory:
+                code = memory.format(code, bank, len(body) + PREFIX.count("\n") + 1)
             if ins.clocks:
-                body.append(f"        g.advance({ins.clocks}); {ins.body}".rstrip())
+                body.append(f"        g.advance({ins.clocks}); {code}".rstrip())
                 if resume < end:
                     body.append(f"        if (g.yield()) return {word(resume)};")
                     body.append("        [[fallthrough]];")
                 else:
                     body.append(f"        g.yield(); return {word(resume)};")
             else:
-                body.append("        " + ins.body)
+                target = direct_target(symbols, bank, ins.target) if symbols else None
+                hint = f"  // {target}" if target and target != name else ""
+                body.append("        " + code + hint)
         body += ["    default: return g.unmapped(entry);", "    }", "}", ""]
     body.append(f"Word bank{bank:02x}(Game& g, Word pc) {{")
     if regions:
@@ -176,6 +226,23 @@ def preserve_data_reads(source, data):
                 end = max(end, pos + 1)
         data[base:end] = source[base:end]
 
+    # The collision mask lookup at 01:4d57 doubles an eight-bit index,
+    # discards the carry and adds the result to the table address. The
+    # Viridian Gym spinners can leave an index beyond the 16 sprites.
+    # Preserve both bytes at every possible even offset, including 0xfe.
+    base = offset(1, 0x4d85)
+    data[base:base + 256] = source[base:base + 256]
+
+    # The rival's second-floor event has a nonstandard marker. CheckCoords
+    # consumes Y/X pairs until it sees 0xff in a Y slot. On a miss this
+    # can scan through the next function into the following movement data.
+    start = offset(0x18, 0x455e)
+    stop = next((i for i in range(start, offset(0x18, 0x45bb), 2)
+                 if source[i] == 0xff), None)
+    if stop is None:
+        raise ValueError("Unterminated rival coordinate scan")
+    data[start:stop + 1] = source[start:stop + 1]
+
     # LoadGymLeaderAndCityName performs fixed-width copies even after a text
     # terminator. In several gyms these overlap the following instructions.
     names = ((0x12, 0x4930, 0x493d), (0x17, 0x43ad, 0x43b9),
@@ -187,9 +254,11 @@ def preserve_data_reads(source, data):
             pos = offset(bank, address)
             data[pos:pos + width] = source[pos:pos + width]
 
-    # Two additional name copies and the Card Key's tile ID read.
-    for bank, start, end in ((1, 0x45b6, 0x45bc), (1, 0x6b21, 0x6b2f),
-                             (3, 0x4586, 0x4587)):
+    # Address zero doubles as an end marker for a null channel pointer.
+    # The key item check copies 15 bytes starting at 03:6799, four bytes
+    # past its flag table. Also preserve name copies and the Card Key tile.
+    for bank, start, end in ((0, 0, 1), (1, 0x45b6, 0x45bc), (1, 0x6b21, 0x6b2f),
+                             (3, 0x4586, 0x4587), (3, 0x6799, 0x67a8)):
         pos = offset(bank, start)
         data[pos:pos + end - start] = source[pos:pos + end - start]
 
@@ -204,8 +273,15 @@ def generate(rom, layout_path, directory):
     if not {(0, 0x100), (0, 0x2024), (0, 0xff80), (0x1c, 0x7847)} <= entries:
         raise ValueError("incomplete layout")
     directory.mkdir(parents=True, exist_ok=True)
+    symbols = destinations(parts)
+    index = []
+    memory = MemoryNames(read_memory(layout_path.with_name("memory.tsv")))
+    write_if_changed(directory / "memory.hpp", memory.header())
     for bank in range(65):
-        write_if_changed(directory / f"bank{bank:02d}.cpp", bank_source(bank, parts[bank]))
+        cpp = bank_source(bank, parts[bank], symbols, index, memory)
+        write_if_changed(directory / f"bank{bank:02d}.cpp", cpp)
+    write_if_changed(directory / "MEMORY.md", memory.index())
+    write_if_changed(directory / "INDEX.md", source_index(index))
     write_if_changed(directory / "assets.cpp", data_source(data))
     summary = (f"{len(entries):,} instructions in {len(layout):,} regions, "
                f"{byte_count:,} code bytes, {len(edges):,} direct targets checked")

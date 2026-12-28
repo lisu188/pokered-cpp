@@ -23,4 +23,18 @@ bool multiply(Game& g, Word& next);
 bool countBits(Game& g, Word& next);
 bool addStrides(Game& g, Word& next);
 bool checksum(Game& g, Word& next);
+bool adjustAmount(Game& g, Word& next);
+bool copyData(Game& g, Word& next);
+bool fillMemory(Game& g, Word& next);
+bool clearSprites(Game& g, Word& next);
+bool clearScreenArea(Game& g, Word& next);
+bool lookAhead(Game& g, Word& next);
+bool checkCoordinates(Game& g, Word& next);
+bool findWarp(Game& g, Word& next);
+bool warpPad(Game& g, Word& next);
+bool scriptedSteps(Game& g, Word& next);
+bool npcDirections(Game& g, Word& next);
+bool criticalThreshold(Game& g, Word& next);
+bool resolveCritical(Game& g, Word& next);
+bool statusPenalty(Game& g, Word& next);
 } // namespace red::routines

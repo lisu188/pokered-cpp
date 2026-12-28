@@ -26,14 +26,30 @@ python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.ts
 - `bank00.cpp` through `bank63.cpp` contain the 64 ROM banks. Filenames use
   decimal indices. Addresses, bank labels and function names use hexadecimal.
 - `bank64.cpp` contains the ten-byte transfer routine executed in high RAM.
+- `INDEX.md` lists all 3,001 generated definitions with bank, address,
+  filename and line number. Comments on static branches and calls identify
+  their destination when the target bank is known.
+- `memory.hpp` names 584 RAM locations and hardware registers. Literal reads
+  and writes use typed constants such as `mem::wCurMap`. The generator leaves
+  ambiguous addresses and numeric operands unchanged. `MEMORY.md` lists
+  the counts and first locations for 5,491 named accesses. Computed pointers
+  do not contribute to these counts.
 - `assets.cpp` holds private data and the compiled function table. The
   generator removes mapped instruction bytes except for narrowly identified
   data reads that overlap code. Examples include fixed-width Gym name copies
   and a tile-pair collision scan. When the standing tile matches the first
   tile in a pair but the destination differs, the scan retries one byte
   early. A misaligned scan can enter the following routine. The build step
-  traces those reads through the final sentinel. The source of the high-RAM
-  copy also remains data.
+  traces those reads through the final sentinel. Other overlaps include
+  the key item flags, a channel terminator at address zero and the source of
+  the high-RAM copy. Omitting the terminator changes text timing after a
+  trainer battle in Saffron Gym. The second floor of Pokémon Tower has a
+  coordinate list with an unexpected end marker. The translator follows
+  the two-byte stride to the first real row terminator, preserving the
+  values read across the intervening code. In Viridian Gym, sprite collision
+  handling can read beyond the 16 regular sprite masks. The build preserves
+  the two bytes for each possible offset of its eight-bit lookup. These bits
+  are also written into the save.
 - `translation.txt` records the input fingerprint and checks performed.
 
 ## Address map
@@ -41,6 +57,11 @@ python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.ts
 [layout/red.tsv](../layout/red.tsv) contains a bank number, start,
 exclusive end and symbol for each region. The label is for humans.
 Addresses and region boundaries drive the build.
+
+[layout/memory.tsv](../layout/memory.tsv) holds the address and name for
+each named location. It resides alongside `red.tsv`. A symbol can describe
+the first byte of a larger field, and a field may be reused across modes.
+Check the surrounding code when editing these references.
 
 The map uses the English Red layout in
 [lisu188/pokered](https://github.com/lisu188/pokered/tree/380c771158ab9801c85dd740d8e8e3b1f548e1fc),
@@ -65,17 +86,21 @@ bank, PC, registers and game state.
 | File | Responsibility |
 | --- | --- |
 | [tools/sm83.py](../tools/sm83.py) | Decode each instruction at build time and emit C++ expressions |
+| [tools/memory_names.py](../tools/memory_names.py) | Name direct memory accesses and generate a searchable index |
 | [tools/translate.py](../tools/translate.py) | Layout validation, scheduling boundaries, function dispatch, and private data generation |
 | [src/game.cpp](../src/game.cpp) | Registers, memory banks, interrupts, timer, and time progression |
 | [src/native.cpp](../src/native.cpp) | Select handwritten implementations by call address |
 | [src/overworld.cpp](../src/overworld.cpp) | Player inputs, passability, tile pairs, map scrolling, flags, and play time |
-| [src/battle.cpp](../src/battle.cpp) | Opponent party, HP bar, type matchups, and badge boosts |
-| [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC |
+| [src/movement.cpp](../src/movement.cpp) | Facing direction, scripted steps, NPCs, player and boulder coordinates, warp entrances and pads |
+| [src/memory.cpp](../src/memory.cpp) | Block copies, fills, sprite clearing and screen rectangles |
+| [src/battle.cpp](../src/battle.cpp) | Opponent party, HP bar, type matchups, badges, critical hits and status penalties |
+| [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC, money arithmetic |
 | [src/math.cpp](../src/math.cpp) | Arithmetic helpers and battery checksum |
 | [src/display.cpp](../src/display.cpp) | Background, window, sprites, palette changes, and LCD timing |
 | [src/audio.cpp](../src/audio.cpp) | Pulse, wave and noise voices, mixer and PCM output |
 | [src/save.cpp](../src/save.cpp) | Validate, stage, back up, and replace battery files |
-| [src/main.cpp](../src/main.cpp) | SDL3 events, pixel scaling, controls, sound output and pacing |
+| [src/main.cpp](../src/main.cpp) | SDL3 startup and shutdown |
+| [src/desktop.hpp](../src/desktop.hpp) | SDL3 events, pixel scaling, controls, sound output and pacing |
 
 The generated program can resume after any instruction. A handwritten
 routine is allowed to batch work only when it can finish before the next

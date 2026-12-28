@@ -1,0 +1,483 @@
+# Use the elevator, teleport pads and Card Key at Silph Co. Defeat the
+# rival, take Lapras, heal, face Giovanni and receive the Master Ball.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=4 d164=180 d18c=40 d356=15 d336=73
+down 26
+wait 22
+left 42
+wait 167
+left 63
+wait 55
+left 74
+wait 22
+down 42
+wait 22
+right 10
+wait 22
+down 26
+wait 22
+left 154
+wait 22
+up 10
+wait 22
+left 74
+wait 22
+up 90
+wait 22
+left 26
+wait 22
+up 10
+wait 22
+left 266
+wait 22
+down 90
+wait 22
+left 266
+wait 22
+left 10
+wait 22
+up 26
+wait 22
+left 10
+wait 167
+left 53
+wait 125
+left 104
+wait 130
+left 104
+wait 90
+down 58
+wait 22
+left 282
+wait 22
+down 10
+wait 22
+left 26
+wait 22
+up 10
+wait 22
+up 22
+wait 154
+@ silph d35e=181
+up 122
+wait 22
+left 26
+wait 22
+up 122
+wait 22
+right 186
+wait 22
+right 10
+wait 22
+up 10
+wait 184
+right 26
+wait 22
+up 26
+wait 22
+up 5
+wait 16
+a 6
+wait 140
+down 5 4 20
+a 6
+wait 404
+down 26
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+left 170
+wait 22
+down 58
+wait 22
+down 26
+wait 167
+a 5 18 37
+a 5
+wait 63
+a 5 268 7
+b 5 25 7
+b 5
+wait 62
+down 26
+wait 22
+left 10
+wait 22
+down 138
+wait 22
+down 10
+wait 167
+down 10
+wait 274
+left 11
+wait 25
+right 11
+wait 235
+down 10
+wait 22
+right 170
+wait 167
+a 5 17 37
+a 5
+wait 63
+a 5 124 7
+b 5 25 7
+b 5
+wait 62
+right 170
+wait 22
+right 10
+wait 167
+right 5
+wait 16
+a 6 20 7
+b 5 14 7
+b 5
+wait 67
+@ key d35e=210 d338=48
+left 170
+wait 22
+left 10
+wait 22
+up 10
+wait 304
+left 11
+wait 25
+right 11
+wait 235
+up 218
+wait 22
+right 10
+wait 22
+up 10
+wait 22
+right 154
+wait 22
+right 10
+wait 22
+up 10
+wait 304
+right 26
+wait 22
+up 26
+wait 22
+up 5
+wait 16
+a 6
+wait 140
+down 5 2 20
+a 6
+wait 404
+down 26
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+down 122
+wait 22
+left 26
+wait 22
+down 42
+wait 22
+down 26
+wait 167
+a 5 16 37
+a 5
+wait 63
+a 5 204 7
+b 5 25 7
+b 5
+wait 62
+down 26
+wait 167
+left 5
+wait 16
+a 6 28 7
+b 5 14 7
+b 5
+wait 67
+left 58
+wait 22
+down 26
+wait 22
+left 42
+wait 304
+left 42
+wait 22
+down 26
+wait 198
+a 5 32 37
+a 5
+wait 63
+a 5 368 7
+b 5 32 7
+b 5
+wait 67
+a 6
+wait 26
+down 5 2 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 137 7
+a 5
+wait 47
+a 5 30 7
+b 5 14 7
+b 5
+wait 67
+@ rival d35e=212 d18c=42 d173=91
+down 26
+wait 22
+left 10
+wait 22
+left 5
+wait 16
+a 6 15 7
+b 5 79 7
+b 5
+wait 67
+@ lapras d163=3 d166=19 d1e4=15
+right 10
+wait 22
+up 26
+wait 22
+right 26
+wait 304
+right 74
+wait 22
+up 42
+wait 22
+right 42
+wait 22
+up 106
+wait 22
+right 10
+wait 22
+up 10
+wait 304
+right 26
+wait 22
+up 26
+wait 22
+up 5
+wait 16
+a 6
+wait 140
+down 5 8 20
+a 6
+wait 404
+down 26
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+down 10
+wait 22
+left 90
+wait 22
+down 74
+wait 22
+right 10
+wait 22
+down 74
+wait 22
+left 10 2 167
+a 5 19 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 3 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 317 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+left 10
+wait 22
+left 5
+wait 16
+a 6 25 7
+b 5 14 7
+b 5
+wait 67
+down 10
+wait 22
+left 74
+wait 22
+down 42
+wait 22
+left 58
+wait 22
+up 10
+wait 22
+up 5
+wait 16
+a 6 42 7
+b 5 14 7
+b 5
+wait 67
+@ nurse d35e=233 d16d=137
+down 10
+wait 22
+right 58
+wait 22
+up 58
+wait 22
+right 90
+wait 22
+up 170
+wait 22
+right 74
+wait 22
+up 26
+wait 304
+right 26
+wait 22
+up 26
+wait 22
+up 5
+wait 16
+a 6
+wait 140
+down 5 2 20
+a 6
+wait 404
+down 26
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+down 122
+wait 22
+left 26
+wait 22
+down 42
+wait 22
+left 58
+wait 22
+down 26
+wait 22
+left 42
+wait 304
+left 26
+wait 22
+down 58
+wait 22
+right 26
+wait 304
+down 154
+wait 22
+down 10
+wait 187
+a 5 20 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 2 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 237 7
+a 5
+wait 47
+a 5 20 7
+b 5 14 7
+b 5
+wait 67
+left 10
+wait 22
+down 26
+wait 22
+right 58
+wait 22
+up 5
+wait 16
+a 6 25 7
+b 5 14 7
+b 5
+wait 67
+up 58
+wait 22
+up 42
+wait 233
+a 5 30 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 3 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 497 7
+a 5
+wait 47
+a 5 36 7
+b 5 14 7
+b 5
+wait 67
+up 58
+wait 22
+left 10
+wait 22
+up 58
+wait 22
+right 10
+wait 22
+right 5
+wait 16
+a 6 66 7
+b 5 14 7
+b 5
+wait 67
+@ master d35e=235 d33a=1
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+a 6
+wait 56
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 209
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+start 6
+wait 60
+down 5 3 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=4 d18c=44 d163=3 d166=19 d16d=140 d31d=15 d33a=1

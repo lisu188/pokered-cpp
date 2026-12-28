@@ -3,6 +3,52 @@
 #include <array>
 
 namespace red::routines {
+// The wallet, prices, coins and prize money use two decimal digits per
+// byte. DE and HL point to the units pairs. Stage the decimal digits so
+// the generated routine can still run if a time boundary falls inside.
+bool adjustAmount(Game& g, Word& next) {
+    auto& r = g.r;
+    const unsigned size = r.c;
+    const bool subtract = g.pc == 0x7839;
+    const auto target = r.de(), source = r.hl();
+    const auto buffer = [size](unsigned end) {
+        return (end < 0xe000 && end + 1 >= 0xc000 + size) ||
+               (end < 0xffff && end + 1 >= 0xff80 + size);
+    };
+    if (!size || size > 8 || !buffer(target) || !buffer(source)) return false;
+    if (target < source && target + size > source) return false;
+
+    std::array<Byte, 8> digits{};
+    bool carry = false;
+    for (unsigned i = 0; i < size; ++i) {
+        const auto lhs = g.read(Word(target - i));
+        const auto rhs = g.read(Word(source - i));
+        if (lhs > 0x99 || rhs > 0x99 || (lhs & 15) > 9 || (rhs & 15) > 9) return false;
+        const int account = 10 * (lhs >> 4) + (lhs & 15);
+        const int delta = 10 * (rhs >> 4) + (rhs & 15) + carry;
+        int value = account + (subtract ? -delta : delta);
+        carry = value < 0 || value >= 100;
+        if (carry) value += subtract ? 100 : -100;
+        digits[i] = Byte((value / 10) * 16 + value % 10);
+    }
+
+    // An underflow clears the account. An overflow saturates all digits.
+    const unsigned clocks = carry ? 40 + 92 * size + (subtract ? 4 : 0) : 32 + 60 * size;
+    if (!g.canBatch(clocks)) return false;
+    if (carry) digits.fill(subtract ? 0x00 : 0x99);
+    for (unsigned i = 0; i < size; ++i)
+        g.write(Word(target - i), digits[i]);
+
+    r.hl(Word(source - size));
+    r.de(carry ? Word(target + 1) : Word(target - size));
+    r.b = carry ? 0 : Byte(size);
+    r.c = 0;
+    r.a = digits[size - 1];
+    r.f = Byte(Registers::Z | (carry && subtract ? 0 : Registers::N) | (carry ? Registers::C : 0));
+    next = g.ret(clocks);
+    return true;
+}
+
 bool addItem(Game& g, Word& next) {
     constexpr Word bag = 0xd31d, storage = 0xd53a, currentItem = 0xcf91, itemQuantity = 0xcf96;
     constexpr Byte stackLimit = 99;

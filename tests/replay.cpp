@@ -1,5 +1,6 @@
 #include "red/game.hpp"
 #include "red/save.hpp"
+#include "recording.hpp"
 
 #include <algorithm>
 #include <array>
@@ -136,27 +137,8 @@ public:
     }
 
     void replay(const std::string& file) {
-        std::ifstream in(file);
-        check(bool(in), "Unable to open input recording");
-        for (std::string line; std::getline(in, line);) {
-            std::istringstream row(line);
-            std::string key;
-            if (!(row >> key) || key.front() == '#') continue;
-            if (key == "@") {
-                std::string label;
-                row >> label;
-                mark(label);
-                continue;
-            }
-            int hold = 0, count = 1, gap = 0;
-            check(bool(row >> hold), "Bad input duration");
-            if (row >> count) check(bool(row >> gap), "Missing release duration");
-            check(hold > 0 && count > 0 && gap >= 0, "Invalid timing");
-            for (int i = 0; i < count; ++i) {
-                advance(hold, input.at(key));
-                advance(gap, 0);
-            }
-        }
+        recording(file, [&](int n, const auto& key) { advance(n, input.at(key)); },
+                  [&](const auto& label) { mark(label); });
     }
 };
 } // namespace

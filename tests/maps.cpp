@@ -102,6 +102,36 @@ void load(int map, bool native, Counts& total) {
         for (int x = 0; x < 20; ++x)
             check(g.read(Word(0xc3a0 + y * 20 + x)) == g.display.tiles[0x1800 + y * 32 + x],
                   "VRAM viewport differs");
+    // Run the same entrance lookup the overworld uses after a step. Clear
+    // the pending flag and poison both outputs before each call. If two
+    // records share a coordinate the first one has priority.
+    g.disableInterrupts();
+    g.bank = 3;
+    for (int i = 0; i <= warps; ++i) {
+        const auto entry = Word(0xd3af + 4 * i);
+        const Byte y = i == warps ? 255 : g.read(entry);
+        const Byte x = i == warps ? 255 : g.read(Word(entry + 1));
+        g.write(0xd361, y);
+        g.write(0xd362, x);
+        g.write(0xd736, 0x80);
+        g.write(0xd42f, 0xb5);
+        g.write(0xff8b, 0xaa);
+        g.push(sentinel);
+        g.pc = 0x435f;
+        g.runUntil(g.now + 10'000, sentinel);
+        check(g.pc == sentinel && g.r.sp == 0xdff0, "Warp search failed to return");
+        if (i == warps) {
+            check(g.read(0xd736) == 0x80 && g.read(0xd42f) == 0xb5 && g.read(0xff8b) == 0xaa,
+                  "Search outside map changed the warp state");
+            continue;
+        }
+        Word match = 0xd3af;
+        while (match < entry && (g.read(match) != y || g.read(Word(match + 1)) != x))
+            match += 4;
+        check(g.read(0xd736) == 0x84, "Warp pending flag");
+        check(g.read(0xd42f) == g.read(Word(match + 2)), "Warp exit index");
+        check(g.read(0xff8b) == g.read(Word(match + 3)), "Warp target map");
+    }
     total.warps += warps;
     total.signs += signs;
     total.sprites += sprites;

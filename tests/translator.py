@@ -7,8 +7,10 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from sm83 import decode, size
-from translate import bank_source, lift, offset, read_layout, source_bytes
+from translate import (bank_source, destinations, direct_target, lift, offset,
+                       preserve_data_reads, read_layout, source_bytes, source_index)
 from reference import CAMPAIGN, TESTS, recording
+from memory_names import MemoryNames, read_memory
 
 
 class TranslationTest(unittest.TestCase):
@@ -51,6 +53,70 @@ class TranslationTest(unittest.TestCase):
             lift(image, [(0, 0, 1, "Split")])
         with self.assertRaises(ValueError):
             lift(image, [(0, 3, 6, "Missing")])
+
+    def test_data_overlaps(self):
+        source = bytearray([0xff]) * 1048576
+        pos = offset(3, 0x6799)
+        source[pos:pos + 16] = bytes(range(1, 17))
+        coords = offset(0x18, 0x455e)
+        masks = offset(1, 0x4d85)
+        source[masks:masks + 256] = bytes(range(256))
+        source[coords:coords + 8] = bytes([1, 2, 3, 0xff, 5, 6, 0xff, 7])
+        data = bytearray(len(source))
+        preserve_data_reads(source, data)
+        self.assertEqual(data[0], source[0])
+        self.assertEqual(data[1], 0)
+        self.assertEqual(data[pos:pos + 15], source[pos:pos + 15])
+        self.assertEqual(data[pos + 15], 0)
+        self.assertEqual(data[coords:coords + 7], source[coords:coords + 7])
+        self.assertEqual(data[coords + 7], 0)
+        self.assertEqual(data[masks:masks + 256], source[masks:masks + 256])
+        self.assertEqual(data[masks + 256], 0)
+        source[coords:coords + 100] = bytes(100)
+        with self.assertRaisesRegex(ValueError, "coordinate scan"):
+            preserve_data_reads(source, data)
+
+    def test_memory_names(self):
+        names = read_memory(ROOT / "layout/memory.tsv")
+        self.assertEqual(len(names), 584)
+        memory = MemoryNames(names)
+        self.assertEqual(memory.format("r.hl(0xd35e);", 1, 1), "r.hl(0xd35e);")
+        self.assertEqual(memory.format("g.write(r.hl(), 0xd35e);", 1, 1),
+                         "g.write(r.hl(), 0xd35e);")
+        image = bytes([0xfa, 0x5e, 0xd3, 0xea, 0x5e, 0xd3, 0xc9])
+        _, parts, _, _ = lift(image, [(0, 0, len(image), "Memory")])
+        cpp = bank_source(0, parts[0], memory=memory)
+        self.assertIn("Word wCurMap = 0xd35e;", memory.header())
+        self.assertIn("g.read(mem::wCurMap)", cpp)
+        self.assertIn("g.write(mem::wCurMap, r.a)", cpp)
+        table = memory.index()
+        self.assertIn("`wCurMap` | 1 | 1 |", table)
+        for action, bank, line in memory.sites["wCurMap"]:
+            self.assertIn(f"g.{action}(mem::wCurMap", cpp.splitlines()[line - 1])
+            self.assertIn(f"bank{bank:02d}.cpp#L{line}", table)
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "memory.tsv"
+            for bad in ["0000 wNull", "c000 wBad.name", "c000 wA\nc000 wB",
+                        "d000 wTest\nd002 wTest", "ff00 rTest__Macro"]:
+                path.write_text(bad)
+                with self.assertRaises(ValueError):
+                    read_memory(path)
+
+    def test_source_links(self):
+        image = bytes([0xcd, 4, 0, 0xc9, 0xc9])
+        _, parts, _, _ = lift(image, [(0, 0, 4, "Caller"), (0, 4, 5, "Receiver")])
+        symbols = destinations(parts)
+        index = []
+        text = bank_source(0, parts[0], symbols, index)
+        self.assertIn(" // b00_0004_Receiver", text)
+        self.assertEqual(len(index), 2)
+        for title, _, _, line in index:
+            self.assertIn("_" + title + "(", text.splitlines()[line - 1])
+            self.assertIn(f"(bank00.cpp#L{line})", source_index(index))
+        symbols[1, 0x4000] = "Switchable"
+        self.assertIsNone(direct_target(symbols, 0, 0x4000))
+        self.assertEqual(direct_target(symbols, 1, 0x4000), "Switchable")
+        self.assertEqual(direct_target(symbols, 1, 4), "b00_0004_Receiver")
 
     def test_layout(self):
         intervals = read_layout(ROOT / "layout/red.tsv")

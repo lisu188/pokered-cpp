@@ -1,0 +1,401 @@
+# Fly to Cerulean and Surf down Route 10. Use the Master Ball, fly
+# to Pallet Town and Surf to Cinnabar Island.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=7 d1cd=57 d1ce=70 d167=36 d356=63
+b 6 14 7
+b 6
+wait 67
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5 3 17
+a 6
+wait 66
+a 6
+wait 212
+up 6 3 27
+a 6
+wait 455
+@ cerulean d35e=3
+left 170
+wait 22
+left 10
+wait 22
+up 90
+wait 22
+right 298
+wait 22
+right 10
+wait 22
+up 22
+wait 154
+up 90
+wait 22
+right 10
+wait 22
+up 10
+wait 22
+up 55
+wait 157
+right 90
+wait 22
+down 138
+wait 22
+down 10
+wait 22
+right 26 2 22
+up 10
+wait 22
+right 26
+wait 167
+right 63
+wait 55
+up 10
+wait 22
+right 10
+wait 22
+right 5
+wait 20
+start 6
+wait 58
+a 6
+wait 70
+up 5 3 17
+a 6
+wait 56
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 67
+right 122
+wait 22
+down 26
+wait 22
+down 12
+wait 50
+right 170
+wait 22
+right 10
+wait 22
+up 10
+wait 22
+right 90
+wait 22
+down 10
+wait 22
+right 186
+wait 22
+right 10
+wait 167
+up 58
+wait 167
+up 26
+wait 22
+left 26
+wait 22
+up 26
+wait 22
+right 90
+wait 22
+right 10
+wait 22
+up 10
+wait 22
+right 90
+wait 22
+down 10
+wait 167
+down 55
+wait 14
+down 10
+wait 22
+right 106
+wait 22
+right 10
+wait 167
+right 84
+wait 49
+up 58
+wait 22
+right 122
+wait 22
+right 10
+wait 22
+up 5
+wait 21
+start 6
+wait 58
+a 6
+wait 70
+down 5 2 17
+a 6
+wait 56
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 67
+@ water d35e=21 d700=2
+right 105 2 30
+down 790 2 30
+left 170
+wait 26
+up 63
+wait 20
+left 10
+wait 167
+a 5 22 37
+a 5
+wait 63
+a 5 236 7
+b 5 25 7
+b 5
+wait 62
+left 10
+wait 22
+up 58
+wait 167
+up 22
+wait 154
+@ plant d35e=83 d700=0
+up 170
+wait 22
+left 26
+wait 22
+up 74
+wait 22
+right 74
+wait 22
+right 10
+wait 22
+up 74
+wait 22
+up 10
+wait 22
+right 90
+wait 22
+down 10
+wait 22
+right 10
+wait 22
+down 58
+wait 22
+left 42
+wait 22
+down 26
+wait 22
+right 10
+wait 22
+down 26
+wait 22
+right 26
+wait 22
+down 42
+wait 22
+right 58
+wait 22
+up 10
+wait 22
+right 74
+wait 22
+down 10
+wait 22
+right 58
+wait 22
+right 10
+wait 22
+up 10
+wait 22
+right 170
+wait 22
+right 10
+wait 22
+up 42
+wait 22
+right 10
+wait 22
+up 154
+wait 22
+up 10
+wait 22
+left 218
+wait 167
+a 5 5 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+left 218
+wait 22
+left 10
+wait 22
+up 170
+wait 167
+a 5 6 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 170
+wait 22
+up 10
+wait 22
+left 74
+wait 22
+left 10
+wait 22
+down 122
+wait 22
+down 10
+wait 22
+left 90
+wait 22
+left 10
+wait 22
+up 90
+wait 22
+left 10
+wait 22
+up 42
+wait 167
+a 5 9 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 42
+wait 22
+left 74
+wait 22
+down 26
+wait 22
+left 26
+wait 22
+down 74
+wait 22
+down 10
+wait 22
+left 10
+wait 167
+up 5
+wait 16
+a 6
+wait 82
+a 5 14 37
+a 5
+wait 63
+down 5
+wait 22
+a 6
+wait 63
+@ legendary d35e=83 d057=1 cfe5=75
+down 5 9 23
+a 6
+wait 550
+b 5 88 7
+b 5
+wait 67
+@ zapdos d163=5 d168=75 d23c=50 d223=84 d224=65 d31d=15
+down 10
+wait 22
+left 42
+wait 22
+left 57
+wait 150
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5 3 17
+a 6
+wait 66
+a 6
+wait 212
+a 6
+wait 430
+@ pallet d35e=0
+down 26
+wait 22
+left 26
+wait 22
+down 74
+wait 22
+right 42
+wait 22
+down 5
+wait 21
+start 6
+wait 58
+a 6
+wait 70
+up 5
+wait 17
+a 6
+wait 56
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 67
+down 350
+wait 49
+left 49
+wait 18
+down 518
+wait 45
+down 823
+wait 35
+@ island d35e=8 d700=2
+down 72
+wait 16
+right 52
+wait 28
+right 74
+wait 164
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+start 6
+wait 60
+down 5 3 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=8 d163=5 d168=75 d16d=153 d18c=48 d356=63 d700=0

@@ -13,7 +13,8 @@ option(RED_REFERENCE_TESTS "Compare with an independently installed PyBoy 2.9.1"
 
 add_library(red_core STATIC
     src/game.cpp src/display.cpp src/audio.cpp src/save.cpp src/native.cpp
-    src/overworld.cpp src/battle.cpp src/inventory.cpp src/math.cpp)
+    src/overworld.cpp src/battle.cpp src/inventory.cpp src/math.cpp
+    src/memory.cpp src/movement.cpp)
 target_include_directories(red_core PUBLIC include)
 if(MSVC)
     target_compile_options(red_core PRIVATE /W4 /permissive- /utf-8)
@@ -51,11 +52,13 @@ foreach(i RANGE 0 64)
 endforeach()
 set(LAYOUT "${CMAKE_CURRENT_SOURCE_DIR}/layout/red.tsv")
 add_custom_command(OUTPUT "${PRIVATE_DIR}/done.stamp"
-    BYPRODUCTS ${TRANSLATION} "${PRIVATE_DIR}/translation.txt"
+    BYPRODUCTS ${TRANSLATION} "${PRIVATE_DIR}/translation.txt" "${PRIVATE_DIR}/INDEX.md"
+               "${PRIVATE_DIR}/memory.hpp" "${PRIVATE_DIR}/MEMORY.md"
     COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/tools/translate.py"
             --rom "${RED_ROM}" --layout "${LAYOUT}" --out "${PRIVATE_DIR}"
     COMMAND "${CMAKE_COMMAND}" -E touch "${PRIVATE_DIR}/done.stamp"
-    DEPENDS tools/translate.py tools/sm83.py tools/validate_flow.py "${LAYOUT}" "${RED_ROM}"
+    DEPENDS tools/translate.py tools/sm83.py tools/validate_flow.py tools/memory_names.py
+            "${LAYOUT}" layout/memory.tsv "${RED_ROM}"
     COMMENT "Translating the private cartridge to C++" VERBATIM)
 add_custom_target(translate DEPENDS "${PRIVATE_DIR}/done.stamp")
 add_library(red_program STATIC ${TRANSLATION})
@@ -116,6 +119,19 @@ if(RED_BUILD_SDL)
                     "$<TARGET_FILE:SDL3::SDL3-shared>" "$<TARGET_FILE_DIR:pokered>" VERBATIM)
     endif()
     install(TARGETS pokered RUNTIME DESTINATION .)
+    if(BUILD_TESTING)
+        add_executable(red_controller tests/controller.cpp)
+        target_link_libraries(red_controller PRIVATE red_program SDL3::SDL3)
+        if(MSVC)
+            target_compile_options(red_controller PRIVATE /W4 /utf-8 /permissive-)
+        endif()
+        if(WIN32 AND TARGET SDL3::SDL3-shared)
+            add_dependencies(red_controller pokered)
+        endif()
+        add_test(NAME controller COMMAND red_controller "${CMAKE_CURRENT_SOURCE_DIR}/tests/opening.txt")
+        set_tests_properties(controller PROPERTIES ENVIRONMENT
+            "SDL_VIDEO_DRIVER=dummy;SDL_AUDIO_DRIVER=dummy;SDL_RENDER_DRIVER=software")
+    endif()
     if(BUILD_TESTING)
         add_test(NAME desktop COMMAND Python3::Interpreter
             "${CMAKE_CURRENT_SOURCE_DIR}/tests/sdl.py" "$<TARGET_FILE:pokered>")

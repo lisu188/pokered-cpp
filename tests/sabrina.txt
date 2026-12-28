@@ -1,0 +1,275 @@
+# Sell the Nugget and TMs, navigate the Saffron Gym and learn Flamethrower.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=4 d164=180 d163=3 d356=15 d18c=44
+down 26
+wait 22
+left 42
+wait 167
+left 63
+wait 55
+left 74
+wait 22
+down 42
+wait 22
+right 10
+wait 22
+down 26
+wait 22
+left 154
+wait 22
+up 10
+wait 22
+left 74
+wait 22
+up 90
+wait 22
+left 26
+wait 22
+up 10
+wait 22
+left 266
+wait 22
+down 90
+wait 22
+left 266
+wait 22
+left 10
+wait 22
+up 26
+wait 22
+left 10
+wait 167
+left 53
+wait 125
+left 104
+wait 130
+left 104
+wait 90
+up 90
+wait 22
+left 170
+wait 22
+down 10
+wait 22
+left 106
+wait 22
+left 10
+wait 22
+up 10
+wait 22
+up 22
+wait 154
+left 10
+wait 22
+up 26
+wait 22
+left 5
+wait 16
+a 6
+wait 140
+down 5
+wait 20
+a 6
+wait 128
+down 5
+wait 23
+a 6
+wait 92
+a 6
+wait 105
+a 6
+wait 150
+down 5 2 23
+a 6
+wait 92
+a 6
+wait 105
+a 6
+wait 150
+down 5 3 23
+a 6
+wait 92
+a 6
+wait 105
+a 6
+wait 150
+down 5 4 23
+a 6
+wait 92
+a 6
+wait 105
+a 6
+wait 150
+down 5 4 23
+a 6
+wait 92
+a 6
+wait 105
+a 6
+wait 150
+@ sold d35e=180 d31d=10 d348=98 d349=57
+b 5 14 7
+b 5
+wait 67
+down 26
+wait 22
+right 10
+wait 22
+down 45
+wait 153
+down 10
+wait 22
+right 202
+wait 22
+right 10
+wait 22
+up 138
+wait 22
+up 10
+wait 22
+left 58
+wait 22
+up 22
+wait 154
+right 42
+wait 22
+up 26
+wait 264
+up 11
+wait 24
+left 58
+wait 214
+a 5 20 37
+a 5
+wait 63
+a 5 377 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+left 26
+wait 22
+up 10
+wait 264
+down 11
+wait 24
+left 58
+wait 224
+a 5 19 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 3 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 277 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+down 10
+wait 22
+left 26
+wait 264
+down 26
+wait 264
+left 26
+wait 22
+up 26
+wait 22
+up 5
+wait 24
+a 6
+wait 48
+a 5 29 37
+a 5
+wait 63
+a 5 196 7
+a 5 8 32
+down 6
+wait 23
+a 6
+wait 82
+a 5 48 7
+b 5 14 7
+b 5
+wait 67
+@ fire d174=53 d18c=46
+a 5 190 7
+b 5 14 7
+b 5
+wait 67
+@ marsh d356=47 d332=246
+down 26
+wait 22
+right 26
+wait 264
+up 26
+wait 264
+up 11
+wait 24
+right 58
+wait 24
+up 10
+wait 264
+down 11
+wait 24
+right 58
+wait 24
+down 10
+wait 264
+down 26
+wait 22
+left 42
+wait 22
+down 45
+wait 153
+right 58
+wait 22
+down 218
+wait 22
+down 10
+wait 22
+left 26
+wait 22
+down 186
+wait 22
+down 10
+wait 22
+left 426
+wait 22
+down 10
+wait 22
+left 154
+wait 22
+left 10
+wait 22
+up 10
+wait 164
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+start 6
+wait 60
+down 5 4 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=10 d16d=147 d18c=46 d356=47 d332=246

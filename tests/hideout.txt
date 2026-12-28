@@ -1,0 +1,373 @@
+# Navigate the hideout spinners, find the Lift Key and defeat Giovanni.
+# Collect the Silph Scope, use Dig and buy Fresh Water at the vending machine.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=6 d18c=36 d356=15
+down 58
+wait 22
+left 74
+wait 22
+down 90
+wait 22
+left 122
+wait 22
+left 10
+wait 22
+up 22
+wait 154
+left 90
+wait 22
+up 170
+wait 22
+up 10
+wait 22
+up 5
+wait 24
+a 5 222 7
+a 5
+wait 47
+a 5 50 7
+b 5 41 7
+b 5
+wait 72
+@ rocketposter
+wait 180
+up 10
+wait 22
+up 5
+wait 16
+a 5 33 7
+a 5
+wait 105
+right 122
+wait 184
+b 5 37 7
+b 5
+wait 75
+right 122
+wait 22
+up 10
+wait 184
+right 26
+wait 184
+down 90
+wait 22
+left 90
+wait 22
+up 90
+wait 167
+down 10
+wait 22
+left 74
+wait 22
+down 26
+wait 22
+left 106
+wait 22
+down 26
+wait 22
+left 10
+wait 145
+down 28
+wait 220
+left 26
+wait 22
+down 42
+wait 22
+left 42
+wait 22
+down 26
+wait 22
+right 26
+wait 510
+left 26
+wait 22
+down 42
+wait 167
+right 90
+wait 22
+up 106
+wait 267
+left 26
+wait 22
+up 106
+wait 22
+left 90
+wait 167
+a 5 19 37
+a 5
+wait 63
+a 5 137 7
+a 5
+wait 47
+a 5 20 7
+b 5 14 7
+b 5
+wait 67
+up 5
+wait 20
+a 5 32 7
+b 5 11 7
+b 5
+wait 67
+left 11
+wait 18
+up 5
+wait 16
+a 6 22 7
+b 6 6 7
+b 6
+wait 47
+@ key d35e=202 d330=74
+right 138
+wait 22
+down 106
+wait 22
+right 10
+wait 184
+left 10
+wait 22
+up 42
+wait 202
+left 26
+wait 22
+up 26
+wait 272
+right 58
+wait 22
+up 74
+wait 22
+right 74
+wait 184
+down 26
+wait 26
+left 58
+wait 1014
+right 10
+wait 26
+down 58
+wait 26
+right 10
+wait 26
+down 10
+wait 26
+right 10
+wait 460
+right 26
+wait 460
+left 26
+wait 360
+right 42
+wait 26
+down 26
+wait 26
+left 10
+wait 460
+right 10
+wait 26
+down 10
+wait 360
+right 26
+wait 26
+up 74
+wait 26
+right 90
+wait 26
+up 26
+wait 26
+right 26
+wait 26
+down 10
+wait 126
+down 28
+wait 160
+left 10
+wait 22
+up 6
+wait 16
+a 6
+wait 140
+down 6 2 20
+a 6
+wait 350
+right 10
+wait 22
+up 10
+wait 184
+up 42
+wait 207
+right 5
+wait 16
+a 5 262 7
+a 5
+wait 47
+a 5 50 7
+b 5 41 7
+b 5
+wait 72
+@ guardvictory d18c=37
+left 11
+wait 18
+left 5
+wait 16
+a 5 282 7
+a 5
+wait 47
+a 5 50 7
+b 5 41 7
+b 5
+wait 72
+@ leftvictory
+wait 22
+right 10
+wait 22
+up 90
+wait 22
+left 26
+wait 22
+up 42
+wait 22
+right 10
+wait 22
+right 5
+wait 20
+a 5
+wait 48
+a 5 21 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 2 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 297 7
+a 5
+wait 47
+a 5 12 7
+b 5 25 7
+b 5
+wait 62
+right 10
+wait 22
+up 5
+wait 16
+a 6 23 7
+b 5 14 7
+b 5
+wait 67
+@ scope d35e=202 d332=72 d18c=38
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+a 6
+wait 56
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 209
+up 20
+wait 158
+up 63
+wait 15
+a 5 32 7
+b 5 80 7
+down 88
+wait 130
+down 42
+wait 22
+left 426
+wait 22
+down 10
+wait 22
+left 122
+wait 22
+left 10
+wait 22
+up 22
+wait 154
+right 154
+wait 22
+right 10
+wait 22
+up 90
+wait 184
+right 58
+wait 22
+up 10
+wait 184
+left 58
+wait 22
+up 10
+wait 184
+right 58
+wait 22
+up 10
+wait 184
+left 58
+wait 22
+up 10
+wait 184
+left 74
+wait 22
+up 10
+wait 22
+up 5
+wait 16
+a 6
+wait 140
+a 6
+wait 142
+a 6
+wait 165
+b 5 27 7
+b 5
+wait 57
+@ water d35e=126 d334=60 d348=117
+down 10
+wait 22
+right 74
+wait 22
+up 10
+wait 184
+right 58
+wait 22
+up 10
+wait 184
+left 58
+wait 22
+up 10
+wait 184
+right 58
+wait 22
+up 10
+wait 184
+left 58
+wait 22
+up 10
+wait 184
+down 74
+wait 22
+left 154
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+start 6
+wait 60
+down 5 3 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=6 d18c=38 d173=91 d31d=12 d330=74 d332=72 d334=60

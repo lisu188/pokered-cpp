@@ -11,15 +11,16 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | Test | What it checks |
 | --- | --- |
 | `core` | Register arithmetic, memory and timer behavior, display, audio, save validation and replacement |
-| `translator` | Decoder coverage, branches, invalid inputs, address boundaries and layout |
+| `translator` | Decoder coverage, branches, invalid inputs, overlapping data reads, source links, layout and recording format |
 | `routine_equivalence` | Named C++ routines against generated code with the same initial state and return address |
-| `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks, and the visible tilemap copied to VRAM |
+| `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks and the visible tilemap copied to VRAM. Check entrance lookup at all 813 warp records |
 | `species` | Load all 151 species, compare base data and calculate five stats and experience thresholds at five levels |
 | `gameplay` | A fixed-clock input replay, audio activity, first battle, save, and Continue from the committed save |
 | `desktop` | The built SDL3 app with dummy video and audio, software render readback, integer scaling, and invalid-save protection |
+| `controller` | Use an SDL3 virtual gamepad to play the opening, save, start a new desktop session, Continue and unplug. Check the stick, pause, palette, mute and quit controls |
 
 The first two require only the checkout. The remaining tests need the
-supported cartridge at build time. The desktop test needs the SDL3 target.
+supported cartridge at build time. The desktop and controller tests need the SDL3 target.
 
 To inspect the fixed-clock route, run the replay executable with
 `tests/opening.txt`. Add `--exact` for the generated-only path. Add
@@ -71,7 +72,16 @@ The comparison finishes each recording with a byte-by-byte check of all
 | [third-gym.txt](../tests/third-gym.txt) | 61,130 | Board the S.S. Anne, learn Cut, open both Gym switches and defeat Lt. Surge |
 | [rock-tunnel.txt](../tests/rock-tunnel.txt) | 78,402 | Use Cut on Route 9, cross Rock Tunnel, learn Slash and heal in Lavender Town |
 | [fourth-gym.txt](../tests/fourth-gym.txt) | 50,961 | Reach Celadon City, evolve into Charizard and earn the Rainbow Badge |
-| [resume.txt](../tests/resume.txt) | 1,510 | Continue with Charizard, Rattata, the first four badges and TM21 |
+| [hideout.txt](../tests/hideout.txt) | 47,031 | Navigate spinners, find the Lift Key, defeat Giovanni, collect the Silph Scope and buy Fresh Water |
+| [tower.txt](../tests/tower.txt) | 63,377 | Cross Saffron, face the rival and Marowak, rescue Mr. Fuji and receive the Poké Flute |
+| [silph.txt](../tests/silph.txt) | 67,050 | Use the elevator, Card Key and teleporters, take Lapras and win the Master Ball |
+| [sabrina.txt](../tests/sabrina.txt) | 35,106 | Sell items, navigate Saffron Gym, learn Flamethrower and win the Marsh Badge |
+| [cycling-road.txt](../tests/cycling-road.txt) | 58,886 | Catch Pidgey, get the Bicycle, teach Fly, wake Snorlax and reach Fuchsia City |
+| [safari-zone.txt](../tests/safari-zone.txt) | 72,266 | Defeat Koga, find the Gold Teeth and Secret House, reach the Safari step limit, teach Surf and Strength, then push a boulder |
+| [power-plant.txt](../tests/power-plant.txt) | 33,758 | Fly, Surf, use the Master Ball on Zapdos and reach Cinnabar Island |
+| [mansion.txt](../tests/mansion.txt) | 48,230 | Operate the statues, find the Secret Key, answer the six quiz questions and earn the Volcano Badge |
+| [viridian-gym.txt](../tests/viridian-gym.txt) | 31,700 | Reposition the trainer, use the spinners and defeat Giovanni for the Earth Badge |
+| [resume.txt](../tests/resume.txt) | 1,510 | Continue with all eight badges, five party members and TM27 |
 
 The fixed-clock desktop loop and the reference can sample input at
 different instants. Even small timing differences can affect encounters.

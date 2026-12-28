@@ -16,7 +16,9 @@ KEYS = {"a": 1, "b": 2, "select": 4, "start": 8, "right": 16,
 TESTS = Path(__file__).resolve().parents[1] / "tests"
 CAMPAIGN = (
     "opening", "route", "first-gym", "cerulean", "second-gym",
-    "third-gym", "rock-tunnel", "fourth-gym", "resume",
+    "third-gym", "rock-tunnel", "fourth-gym", "hideout", "tower",
+    "silph", "sabrina", "cycling-road", "safari-zone",
+    "power-plant", "mansion", "viridian-gym", "resume",
 )
 
 
