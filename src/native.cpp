@@ -32,10 +32,13 @@ bool Game::nativeRoutine(Word& next) {
     case 0x4df1: return bank == 6 && routines::playTime(*this, next);
     case 0x4e04: return bank == 3 && routines::addItem(*this, next);
     case 0x4e36: return bank == 6 && routines::inputCountdown(*this, next);
+    case 0x5dcf: case 0x5e75: return bank == 15 && routines::attackStats(*this, next);
+    case 0x5f65: return bank == 15 && routines::calculateDamage(*this, next);
     case 0x6038: return bank == 15 && routines::criticalThreshold(*this, next);
     case 0x6080: return bank == 15 && routines::resolveCritical(*this, next);
     case 0x6373: return bank == 15 && routines::refundPP(*this, next);
     case 0x6449: return bank == 15 && routines::typeEffectiveness(*this, next);
+    case 0x6687: case 0x669f: return bank == 15 && routines::randomizeDamage(*this, next);
     case 0x66da: return bank == 14 && routines::trainerPotion(*this, next);
     case 0x66fd: return bank == 20 && routines::lookAhead(*this, next);
     case 0x6d27: case 0x6d64: return bank == 15 && routines::statusPenalty(*this, next);
@@ -53,6 +56,7 @@ bool Game::nativeRoutine(Word& next) {
     case 0x7a43: return bank == 4 && routines::resetStatStages(*this, next);
     case 0x7a4a: return bank == 4 && routines::restoreBattleStats(*this, next);
     case 0x7d41: return bank == 13 && routines::multiply(*this, next);
+    case 0x7da5: return bank == 13 && routines::divide(*this, next);
     default: break;
     }
     if (pc == 0x015f && canBatch(328)) {

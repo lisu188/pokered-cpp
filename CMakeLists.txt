@@ -14,7 +14,7 @@ option(RED_REFERENCE_TESTS "Compare with an independently installed PyBoy 2.9.1"
 
 add_library(red_core STATIC
     src/game.cpp src/display.cpp src/audio.cpp src/save.cpp src/native.cpp
-    src/overworld.cpp src/battle.cpp src/inventory.cpp src/math.cpp
+    src/overworld.cpp src/battle.cpp src/damage.cpp src/inventory.cpp src/math.cpp
     src/memory.cpp src/movement.cpp src/storage.cpp)
 target_include_directories(red_core PUBLIC include)
 if(MSVC)

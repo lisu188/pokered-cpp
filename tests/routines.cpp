@@ -79,6 +79,57 @@ int main() try {
             if (pc == 0x7a7f) g.r.hl(Word(0xa000 + n % 6 * 0x462));
         }, pc == 0x7a4b ? 0x7856 : sentinel);
     }
+    for (Word pc : {0x5dcf, 0x5e75}) {
+        compare(15, pc, 2048, [pc](Game& g, int n) {
+            const bool enemy = pc == 0x5e75;
+            g.write(0xd05e, 0);
+            g.write(enemy ? 0xcfce : 0xcfd4, Byte(n));
+            g.write(enemy ? 0xcfcf : 0xcfd5, n & 1 ? 0x13 : 0x14);
+            g.write(enemy ? 0xd064 : 0xd069, Byte((n >> 1) & 6));
+            for (Word addr : {0xcff6, 0xcff8, 0xcffc, 0xd025, 0xd027, 0xd02b}) {
+                const Word stat = n % 23 == 0 ? 1 : Word(randomBytes() % (n & 2 ? 1000 : 256));
+                g.write(addr, hi(stat));
+                g.write(Word(addr + 1), lo(stat));
+            }
+        });
+    }
+    auto setDamage = [](Game& g, int amount) {
+        g.write(0xd0d7, hi(Word(amount)));
+        g.write(0xd0d8, lo(Word(amount)));
+    };
+    compare(15, 0x6687, 2, setDamage);
+    compare(15, 0x6687, 998, [&](Game& g, int n) { setDamage(g, n + 2); }, 0x6e9b);
+    auto chooseRoll = [](Game& g, int roll) {
+        g.write(0xffb8, 15);
+        g.r.a = Byte((roll << 1) | (roll >> 7));
+        g.r.hl(0xd0d8);
+        g.write(0xff96, 0);
+        const auto value = Word(randomBytes() % 1000);
+        g.write(0xff97, hi(value));
+        g.write(0xff98, lo(value));
+    };
+    compare(15, 0x669f, 217, chooseRoll, 0x669c);
+    compare(15, 0x669f, 39 * 16, [&](Game& g, int n) { chooseRoll(g, 217 + n % 39); });
+    auto prepareHit = [](Game& g, int n, Byte effect) {
+        g.write(0xffb8, 15);
+        g.write(0xfff3, Byte(n & 1));
+        g.write((n & 1) ? 0xcfcd : 0xcfd3, effect);
+        const Word previous = n % 4 == 0 ? 0 : n % 4 == 1 ? Word(800 + n % 256) :
+                              n % 4 == 2 ? Word(n % 256) : Word(randomBytes());
+        g.write(0xd0d7, hi(previous));
+        g.write(0xd0d8, lo(previous));
+        g.r.c = n % 7 == 0 ? 1 : Byte(1 + arbitrary() % 255);
+        if (n % 11 == 0) g.r.d = 0;
+        if (n % 13 == 0) {
+            g.r.b = g.r.d = g.r.e = 255;
+            g.r.c = 1;
+        }
+    };
+    compare(15, 0x5f65, 4096, [&](Game& g, int n) {
+        constexpr Byte effects[]{0, 7, 0x1d, 0x1e, 9, 0x29, 0x23};
+        prepareHit(g, n, effects[n % 7]);
+    });
+    compare(15, 0x5f65, 32, [&](Game& g, int n) { prepareHit(g, n, 0x26); }, 0x6016);
     compare(15, 0x443d, 4096, [](Game& g, int n) {
         const bool enemy = n & 1;
         const Word at = enemy ? 0xcfe6 : 0xd015;
@@ -343,6 +394,18 @@ int main() try {
         g.write(0xd01a, arbitrary() & 31);
     });
     compare(1, 0x3df9, 256, [](Game& g, int n) { g.r.hl(0xcf1d); g.r.e = Byte(n); });
+    for (int size = 1; size <= 4; ++size) {
+        compare(13, 0x7da5, 4 * 255, [size](Game& g, int n) {
+            g.r.b = Byte(size);
+            const auto divisor = Byte(1 + n % 255);
+            g.write(0xff99, divisor);
+            for (Word p = 0xff95; p <= 0xff98; ++p) {
+                const int pattern = n / 255;
+                g.write(p, pattern == 0 ? 0 : pattern == 1 ? 255 :
+                           pattern == 2 ? divisor : arbitrary());
+            }
+        });
+    }
     compare(13, 0x7d41, 768, [](Game& g, int n) {
         g.write(0xff99, Byte(n));
         for (Word p = 0xff96; p <= 0xff98; ++p)

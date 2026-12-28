@@ -1,4 +1,5 @@
 #include "red/routines.hpp"
+#include "arithmetic.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -25,11 +26,44 @@ bool divideBytes(Game& g, Word& next) {
     return true;
 }
 
+bool divide(Game& g, Word& next) {
+    auto& r = g.r;
+    const unsigned bytes = r.b;
+    const auto divisor = g.read(0xff99);
+    if (!divisor || bytes < 1 || bytes > 4) return false;
+
+    std::uint32_t dividend = 0;
+    for (unsigned i = 0; i < bytes; ++i)
+        dividend = (dividend << 8) | g.read(Word(0xff95 + i));
+    const auto quotient = dividend / divisor;
+    const unsigned clocks = arithmetic::divideClocks(quotient, bytes);
+    if (!g.canBatch(clocks)) return false;
+
+    // The one-byte entry stops before shifting down the divisor. It
+    // returns the untouched second input byte in the remainder slot.
+    const Byte remainder = bytes == 1 ? g.read(0xff96) : Byte(dividend % divisor);
+    for (int i = 0; i < 4; ++i) {
+        const auto digit = Byte(quotient >> (24 - 8 * i));
+        g.write(Word(0xff95 + i), digit);
+        g.write(Word(0xff9b + i), digit);
+    }
+    g.write(0xff99, remainder);
+    g.write(0xff9a, bytes == 1 ? 0 : divisor);
+    r.a = Byte(quotient >> 24);
+    r.b = 1;
+    r.c = bytes == 1 ? divisor : 0;
+    r.d = bytes == 1 ? remainder : Byte(remainder - divisor);
+    r.e = bytes == 1 ? 9 : 1;
+    r.f = Registers::Z | Registers::N;
+    next = g.ret(clocks);
+    return true;
+}
+
 bool multiply(Game& g, Word& next) {
     // Big-endian 24 by 8 bit multiplication. Keep the high byte of the
     // penultimate partial product in C and both copies of the final result.
     const Byte multiplier = g.read(0xff99);
-    const unsigned clocks = 1620 + 172 * std::popcount(multiplier);
+    const unsigned clocks = arithmetic::multiplyClocks(multiplier);
     if (!g.canBatch(clocks)) return false;
     const auto multiplicand = (unsigned(g.read(0xff96)) << 16) |
                               (unsigned(g.read(0xff97)) << 8) | g.read(0xff98);

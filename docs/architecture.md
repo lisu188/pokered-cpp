@@ -99,9 +99,11 @@ bank, PC, registers and game state.
 | [src/movement.cpp](../src/movement.cpp) | Facing direction, scripted steps, NPCs, player and boulder coordinates, warp entrances and pads |
 | [src/memory.cpp](../src/memory.cpp) | Block copies, fills, sprite clearing and screen rectangles |
 | [src/battle.cpp](../src/battle.cpp) | Parties, HP, potions, residual damage, type matchups, badges, critical hits, PP and status changes |
+| [src/damage.cpp](../src/damage.cpp) | Select attacking and defending stats, apply screens, calculate base damage and scale the result by a battle roll |
 | [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC, money arithmetic |
 | [src/storage.cpp](../src/storage.cpp) | Pokémon storage box selection, counts, initialization and checksums |
-| [src/math.cpp](../src/math.cpp) | Arithmetic helpers and battery checksum |
+| [src/math.cpp](../src/math.cpp) | Multi-byte arithmetic, counting bits, strides and battery checksum |
+| [src/arithmetic.hpp](../src/arithmetic.hpp) | Input-dependent clock counts for multiplication and long division |
 | [src/display.cpp](../src/display.cpp) | Background, window, sprites, palette changes, and LCD timing |
 | [src/audio.cpp](../src/audio.cpp) | Pulse, wave and noise voices, mixer and PCM output |
 | [src/save.cpp](../src/save.cpp) | Validate, stage, back up, and replace battery files |
@@ -114,6 +116,16 @@ scheduler deadline and relevant interrupt. If it declines, control resumes
 in the generated implementation. A replacement must preserve registers,
 flags, memory side effects, the stack, return address and elapsed clocks.
 Add cases to [tests/routines.cpp](../tests/routines.cpp) when adding one.
+
+For a concrete example, [damage.cpp](../src/damage.cpp) preserves the
+division by five before multiplying power and attack. It then divides by
+defense and by fifty, accumulates previous damage and applies the cap
+before adding two. The random factor comes from the game's battle random
+number source. Arithmetic uses the original rounding order. Only the time
+calculation depends on how many subtraction and shift steps the cartridge
+would have taken. The game can observe that time through its divider.
+The tests compare both paths across physical and special attacks, screens,
+Explosion, zero-power moves, extreme input values and every random roll.
 
 The display is a 160 by 144 shade buffer. The desktop scales by whole
 pixels and centers the result. VRAM is unavailable to the CPU during
