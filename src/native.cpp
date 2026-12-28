@@ -20,17 +20,23 @@ bool Game::nativeRoutine(Word& next) {
     case 0x36e0: return routines::fillMemory(*this, next);
     case 0x3a7d: case 0x3a87: return routines::addStrides(*this, next);
     case 0x3df9: return routines::healthColor(*this, next);
-    case 0x4000: return bank == 3 && routines::joypad(*this, next);
+    case 0x4000:
+        if (bank == 3) return routines::joypad(*this, next);
+        return bank == 26 && routines::consumePP(*this, next);
     case 0x435f: return bank == 3 && routines::findWarp(*this, next);
+    case 0x443d: return bank == 15 && routines::residualDamage(*this, next);
     case 0x4589: case 0x45be: return bank == 3 && routines::lookAhead(*this, next);
     case 0x464f: return bank == 15 && routines::opponentParty(*this, next);
     case 0x4787: return bank == 28 && routines::warpPad(*this, next);
+    case 0x4d43: return bank == 15 && routines::storePlayerHealth(*this, next);
     case 0x4df1: return bank == 6 && routines::playTime(*this, next);
     case 0x4e04: return bank == 3 && routines::addItem(*this, next);
     case 0x4e36: return bank == 6 && routines::inputCountdown(*this, next);
     case 0x6038: return bank == 15 && routines::criticalThreshold(*this, next);
     case 0x6080: return bank == 15 && routines::resolveCritical(*this, next);
+    case 0x6373: return bank == 15 && routines::refundPP(*this, next);
     case 0x6449: return bank == 15 && routines::typeEffectiveness(*this, next);
+    case 0x66da: return bank == 14 && routines::trainerPotion(*this, next);
     case 0x66fd: return bank == 20 && routines::lookAhead(*this, next);
     case 0x6d27: case 0x6d64: return bank == 15 && routines::statusPenalty(*this, next);
     case 0x6e19: return bank == 15 && routines::badgeBoosts(*this, next);
@@ -39,6 +45,9 @@ bool Game::nativeRoutine(Word& next) {
     case 0x7856: case 0x7858: return bank == 28 && routines::checksum(*this, next);
     case 0x78a8: return bank == 3 && routines::bagQuantity(*this, next);
     case 0x79a0: return bank == 3 && routines::npcDirections(*this, next);
+    case 0x7a37: return bank == 4 && routines::clearVolatileStatus(*this, next);
+    case 0x7a43: return bank == 4 && routines::resetStatStages(*this, next);
+    case 0x7a4a: return bank == 4 && routines::restoreBattleStats(*this, next);
     case 0x7d41: return bank == 13 && routines::multiply(*this, next);
     default: break;
     }

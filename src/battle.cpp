@@ -1,8 +1,227 @@
 #include "red/routines.hpp"
 
+#include <algorithm>
 #include <bit>
 
 namespace red::routines {
+namespace {
+constexpr Word battlePP = 0xd02d, partyPP = 0xd188;
+constexpr Word enemyBattlePP = 0xcffe, enemyPartyPP = 0xd8c1;
+constexpr Word playerMove = 0xcc2e, playerSlot = 0xcc2f;
+constexpr Word enemyMove = 0xcce2, enemySlot = 0xcfe8;
+constexpr Word partyStride = 44;
+}
+
+bool consumePP(Game& g, Word& next) {
+    constexpr Byte struggle = 0xa5;
+    constexpr Word status1 = 0xd062, status2 = 0xd063, status3 = 0xd064;
+    auto& r = g.r;
+    if (r.de() < 0xc000 || r.de() >= 0xe000) return false;
+    const Byte move = g.read(r.de());
+    const Byte lock = g.read(status1) & 7;
+    const bool charging = (g.read(status2) & 0x40) != 0;
+    const bool transformed = (g.read(status3) & 8) != 0;
+    const Byte slot = g.read(playerSlot), index = g.read(playerMove);
+    if (slot >= 6 || index >= 4) return false;
+
+    // Struggle has no PP. Do not charge a second time for a continuing
+    // attack. A transformed combatant uses only its temporary move list.
+    unsigned clocks = 364 + 24 * slot;
+    if (move == struggle) clocks = 36;
+    else if (lock) clocks = 72;
+    else if (charging) clocks = 92;
+    else if (transformed) clocks = 224;
+    if (!g.canBatch(clocks)) return false;
+    if (move == struggle) {
+        r.a = move;
+        r.compare(struggle);
+    } else if (lock || charging) {
+        r.a = lock;
+        r.hl(status2);
+        r.f = Registers::H;
+    } else {
+        // The PP Up count shares the high two bits. This revision
+        // decrements the packed byte directly, including wraparound.
+        r.bc(index);
+        r.f = 0;
+        r.hl(Word(battlePP + index));
+        g.write(r.hl(), r.dec(g.read(r.hl())));
+        if (transformed) {
+            r.a = g.read(status3);
+            r.testBit(r.a, 3);
+            g.write16(Word(r.sp - 2), 0x4014);
+        } else {
+            r.a = index;
+            r.hl(Word(partyPP + slot * partyStride + index));
+            g.write(r.hl(), r.dec(g.read(r.hl())));
+            g.write16(Word(r.sp - 2), 0x4026);
+        }
+    }
+    next = g.ret(clocks);
+    return true;
+}
+
+bool refundPP(Game& g, Word& next) {
+    const bool enemy = g.read(0xfff3) != 0;
+    const Byte slot = g.read(enemy ? enemySlot : playerSlot);
+    const Byte index = g.read(enemy ? enemyMove : playerMove);
+    const unsigned clocks = (enemy ? 296 : 248) + 24 * slot;
+    if (slot >= 6 || index >= 4 || !g.canBatch(clocks)) return false;
+    const Word current = Word((enemy ? enemyBattlePP : battlePP) + index);
+    const Word first = enemy ? enemyPartyPP : partyPP;
+    const Word persistent = Word(first + slot * partyStride + index);
+    auto& r = g.r;
+    r.a = r.f = 0;
+    r.bc(partyStride);
+    r.de(first);
+    r.hl(persistent);
+    g.write(current, r.inc(g.read(current)));
+    g.write16(Word(r.sp - 2), 0x63a3);
+    g.write(persistent, r.inc(g.read(persistent)));
+    next = g.ret(clocks);
+    return true;
+}
+
+bool resetStatStages(Game& g, Word& next) {
+    auto& r = g.r;
+    constexpr unsigned clocks = 212;
+    if (r.hl() < 0xc000 || r.hl() > 0xdff8 || !g.canBatch(clocks)) return false;
+    for (int i = 0; i < 8; ++i) g.write(r.nextHL(), r.a);
+    r.b = 0;
+    r.f = Byte(Registers::Z | Registers::N | (r.f & Registers::C));
+    next = g.ret(clocks);
+    return true;
+}
+
+namespace {
+// HP values on a combatant are big-endian. The animation buffer uses
+// the opposite byte order for maximum, current and new HP.
+constexpr Word playerHP = 0xd015, opponentHP = 0xcfe6;
+constexpr Word maxHP = 0xcee9, oldHP = 0xceeb, newHP = 0xceed;
+Word readHP(Game& g, Word address) {
+    return pair(g.read(address), g.read(Word(address + 1)));
+}
+
+void updateHP(Game& g, Word address, Word maximum, Word hp, Word result) {
+    g.write16(maxHP, maximum);
+    g.write16(oldHP, hp);
+    g.write16(newHP, result);
+    g.write(address, hi(result));
+    g.write(Word(address + 1), lo(result));
+}
+} // namespace
+
+// Burn, poison and Leech Seed use the same end-of-turn damage step.
+// Toxic increases its counter before multiplying. The selected side also
+// determines which persistent counter the other effects will read.
+bool residualDamage(Game& g, Word& next) {
+    auto& r = g.r;
+    const Word at = r.hl();
+    if (at != playerHP && at != opponentHP) return false;
+    const Word hp = readHP(g, at), maximum = readHP(g, Word(at + 14));
+    if (maximum >= 1024) return false;
+    const bool enemy = g.read(0xfff3) != 0;
+    const Word counter = enemy ? 0xd071 : 0xd06c;
+    const bool toxic = (g.read(enemy ? 0xd069 : 0xd064) & 1) != 0;
+    // The original loop counts down in eight bits. A wrap to zero runs
+    // all 256 additions and writes zero to the stored counter.
+    const unsigned factor = toxic ? 1u + g.read(counter) : 1u;
+    const Word damage = Word(std::max(1, maximum / 16) * factor);
+    const Word remaining = hp >= damage ? Word(hp - damage) : 0;
+    const unsigned clocks = 388 + (enemy ? 20 : 0) + (toxic ? 32 + 24 * factor : 0)
+                              + (hp < damage ? 48 : 0);
+    if (!g.canBatch(clocks)) return false;
+    if (toxic) g.write(counter, Byte(factor));
+    g.push(at);
+    g.write16(Word(r.sp - 2), at);
+    updateHP(g, at, maximum, hp, remaining);
+    r.de(counter);
+    r.bc(damage);
+    if (hp < damage) {
+        r.hl(Word(at + 1));
+        r.xorWith(r.a);
+    } else {
+        r.a = hi(hp);
+        r.f = lo(hp) < lo(damage) ? Registers::C : 0;
+        r.sub(hi(damage), true);
+    }
+    // Preserve the call to the animated HP bar, which may wait for input
+    // or an interrupt. The caller restores the saved HP pointer afterwards.
+    next = g.go(0x449e, clocks);
+    return true;
+}
+
+bool trainerPotion(Game& g, Word& next) {
+    auto& r = g.r;
+    const Word hp = readHP(g, opponentHP);
+    const Word maximum = readHP(g, Word(opponentHP + 14));
+    const Word healed = Word(hp + r.b);
+    const bool capped = healed > maximum;
+    const Word result = std::min(maximum, healed);
+    const unsigned clocks = 252 + (lo(hp) + r.b > 255 ? 24 : 0) + (capped ? 76 : 0);
+    if (!g.canBatch(clocks)) return false;
+    g.write(0xcf05, r.a);
+    updateHP(g, opponentHP, maximum, hp, result);
+    r.b = hi(healed);
+    r.de(Word(opponentHP + 14));
+    r.hl(Word(opponentHP + (capped ? 0 : 1)));
+    r.a = hi(maximum);
+    r.f = lo(maximum) < lo(healed) ? Registers::C : 0;
+    r.sub(r.b, true);
+    if (capped) r.a = hi(maximum);
+    next = g.go(0x6718, clocks);
+    return true;
+}
+
+bool storePlayerHealth(Game& g, Word& next) {
+    const Byte slot = g.read(playerSlot);
+    const unsigned clocks = 356 + 24 * slot;
+    if (slot >= 6 || !g.canBatch(clocks)) return false;
+    // Copy the active HP, level byte and status back to the party record.
+    const Word to = Word(0xd16c + slot * partyStride);
+    auto& r = g.r;
+    g.write16(Word(r.sp - 2), 0x4d4f);
+    for (int i = 0; i < 4; ++i) g.write(Word(to + i), g.read(Word(playerHP + i)));
+    r.af(Registers::Z);
+    r.bc(0);
+    r.de(Word(to + 4));
+    r.hl(Word(playerHP + 4));
+    next = g.ret(clocks);
+    return true;
+}
+
+bool clearVolatileStatus(Game& g, Word& next) {
+    auto& r = g.r;
+    constexpr unsigned clocks = 88;
+    if (r.hl() < 0xc000 || r.hl() > 0xdffd || !g.canBatch(clocks)) return false;
+    const Word at = r.hl();
+    g.write(at, g.read(at) & 0x7f);
+    g.write(Word(at + 1), g.read(Word(at + 1)) & 0x78);
+    r.hl(Word(at + 2));
+    r.a = g.read(r.hl());
+    r.andWith(0xf8);
+    g.write(r.hl(), r.a);
+    next = g.ret(clocks);
+    return true;
+}
+
+bool restoreBattleStats(Game& g, Word& next) {
+    auto& r = g.r;
+    constexpr unsigned clocks = 340;
+    if (r.hl() < 0xc000 || r.hl() > 0xdff8 || r.de() < 0xc000 ||
+        r.de() > 0xdff8 || !g.canBatch(clocks)) return false;
+    // Attack, Defense, Speed and Special are two bytes each.
+    for (int i = 0; i < 8; ++i) {
+        r.a = g.read(r.nextHL());
+        g.write(r.de(), r.a);
+        r.de(Word(r.de() + 1));
+    }
+    r.b = 0;
+    r.f = Byte(Registers::Z | Registers::N | (r.f & Registers::C));
+    next = g.ret(clocks);
+    return true;
+}
+
 // The generated species loader has already placed the attacker's base
 // speed in the header. Preserve its separate bank-switching call and the
 // time at which the battle samples the random number generator.

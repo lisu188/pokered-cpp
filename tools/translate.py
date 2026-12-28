@@ -254,10 +254,22 @@ def preserve_data_reads(source, data):
             pos = offset(bank, address)
             data[pos:pos + width] = source[pos:pos + width]
 
-    # Address zero doubles as an end marker for a null channel pointer.
+    # GetName copies 20 bytes, even after the name terminator. The last
+    # trainer class starts six bytes before FormatMovesString. Both Agatha
+    # and Lance read into that routine when the battle is set up.
+    last_class = offset(0x0e, 0x5b81)
+    data[last_class:last_class + 20] = source[last_class:last_class + 20]
+
+    # Outside the shop, GetItemPrice can run with a null table pointer,
+    # e.g. when depositing a stack or choosing a Super Repel. It reads
+    # three bytes per item ID below 0xc4. Item IDs are one-based. This
+    # range also includes the sound channel terminator at address zero.
+    prices_end = (0xc4 - 1) * 3
+    data[:prices_end] = source[:prices_end]
+
     # The key item check copies 15 bytes starting at 03:6799, four bytes
     # past its flag table. Also preserve name copies and the Card Key tile.
-    for bank, start, end in ((0, 0, 1), (1, 0x45b6, 0x45bc), (1, 0x6b21, 0x6b2f),
+    for bank, start, end in ((1, 0x45b6, 0x45bc), (1, 0x6b21, 0x6b2f),
                              (3, 0x4586, 0x4587), (3, 0x6799, 0x67a8)):
         pos = offset(bank, start)
         data[pos:pos + end - start] = source[pos:pos + end - start]

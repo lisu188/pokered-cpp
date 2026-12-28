@@ -1,0 +1,191 @@
+# Fight the Champion, switch from Zapdos to Charizard, win the final
+# battle and let the Hall of Fame and credits trigger the automatic save.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=113 d164=75 d18c=55 d866=194
+left 10
+wait 22
+up 10
+wait 22
+up 42
+wait 295
+@ challenger d35e=120 d362=4 d361=3
+a 5 52 37
+a 5
+wait 66
+down 5
+wait 20
+a 6
+wait 76
+down 5 11 23
+a 6
+wait 115
+a 5 11 37
+a 5
+wait 63
+a 6
+wait 76
+up 5
+wait 23
+a 6
+wait 115
+a 5 8 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 12 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 7 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 8 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 8 37
+a 5
+wait 63
+a 6
+wait 76
+down 5 3 23
+a 6
+wait 115
+a 5 11 37
+a 5
+wait 63
+up 5
+wait 25
+a 6
+wait 28
+down 5
+wait 18
+a 6
+wait 157
+a 5 13 37
+a 5
+wait 62
+a 6
+wait 28
+up 5
+wait 18
+a 6
+wait 157
+a 5 18 37
+a 5
+wait 62
+@ rhydon d057=2 cfe5=1 d18c=56 cc2f=0
+right 5
+wait 20
+a 5
+wait 71
+down 5 4 17
+a 5
+wait 38
+a 6
+wait 240
+a 5 3 37
+a 5
+wait 64
+down 5
+wait 20
+a 6
+wait 76
+up 5 3 23
+a 6
+wait 115
+a 5 9 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 7 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 6 37
+a 5
+wait 63
+up 5
+wait 25
+a 6
+wait 28
+down 5 3 18
+a 6
+wait 157
+a 5 10 37
+a 5
+wait 62
+a 6
+wait 28
+a 6
+wait 157
+a 5 13 37
+a 5
+wait 62
+a 6
+wait 28
+a 6
+wait 157
+a 5 8 37
+a 5
+wait 62
+a 6
+wait 28
+a 6
+wait 157
+a 5 11 37
+a 5
+wait 62
+a 6
+wait 28
+a 6
+wait 157
+a 5 12 37
+a 5
+wait 62
+@ blastoise d057=2 cfe5=28 cc2f=4 d21b=180
+a 6
+wait 28
+a 6
+wait 157
+a 5 14 37
+a 5
+wait 62
+a 6
+wait 28
+a 6
+wait 157
+a 5 26 37
+a 5
+wait 62
+@ champion d057=0 d23c=54 d21d=131 d867=2
+a 5 180 7
+@ hall d35e=118 d5a2=0
+a 5 80 7
+@ team d35e=118 d5a2=1
+a 5 660 7
+@ credits d35e=118 d5a2=1 d866=194
+wait 1832
+@ saved d35e=118 d5a2=1 d356=255 d863=0 d864=0 d865=0 d866=0 d867=0 d719=0 d734=3

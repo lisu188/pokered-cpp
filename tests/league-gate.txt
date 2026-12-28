@@ -1,0 +1,620 @@
+# Defeat the rival on Route 22, deposit items at the PC, shop in Celadon,
+# show all eight badges and reach the entrance to Victory Road.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=1 d164=180 d163=5 d18c=51 d356=255
+left 138
+wait 22
+left 10
+wait 22
+up 138
+wait 22
+left 154
+wait 22
+left 10
+wait 22
+up 10
+wait 22
+left 58
+wait 167
+left 63
+wait 55
+down 42
+wait 22
+left 74
+wait 22
+up 106
+wait 167
+a 5 8 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 42
+wait 167
+left 87
+wait 75
+@ rival d35e=33 d362=29 d361=5
+a 5 35 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 3 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 122 7
+a 5
+wait 75
+a 5 3 37
+a 5
+wait 63
+a 6
+wait 26
+down 5 3 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 95 7
+a 5
+wait 44
+a 5 20 7
+a 5 17 37
+a 5
+wait 63
+a 6
+wait 26
+down 5
+wait 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 62 7
+a 5 2 63
+a 6
+wait 26
+down 5 3 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 104 7
+a 5
+wait 63
+a 5 5 37
+a 5
+wait 63
+right 5
+wait 20
+a 5
+wait 71
+down 5 4 17
+a 5
+wait 38
+a 6
+wait 240
+a 5 116 7
+b 5 36 7
+b 5
+wait 71
+@ rivalwon d35e=33 d18c=52 d16d=55 d21d=116
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5 3 17
+a 6
+wait 66
+a 6
+wait 212
+up 6
+wait 27
+a 6
+wait 430
+up 22
+wait 154
+up 65
+wait 15
+a 5 32 7
+b 5 79 7
+b 5
+wait 67
+down 10
+wait 22
+right 154
+wait 22
+right 10
+wait 22
+up 6
+wait 19
+a 6
+wait 156
+a 6
+wait 90
+down 5
+wait 24
+a 6
+wait 176
+a 6
+wait 190
+a 6
+wait 123
+down 6
+wait 21
+a 6
+wait 108
+down 6
+wait 23
+a 6
+wait 166
+a 6
+wait 106
+down 5
+wait 23
+a 6
+wait 166
+a 6
+wait 106
+down 5
+wait 23
+a 6
+wait 166
+a 6
+wait 106
+down 5
+wait 23
+a 6
+wait 166
+a 6
+wait 106
+down 5
+wait 23
+a 6
+wait 166
+a 6
+wait 106
+down 5 3 23
+a 6
+wait 166
+a 6
+wait 106
+down 5 5 23
+a 6
+wait 166
+a 6
+wait 106
+down 5 6 23
+a 6
+wait 166
+a 6
+wait 106
+down 5 6 23
+a 6
+wait 166
+a 6
+wait 106
+down 5 6 23
+a 6
+wait 166
+a 6
+wait 106
+@ pc d35e=41 d31d=8 d53a=11
+b 6 23 7
+b 6
+wait 71
+down 10
+wait 22
+left 26
+wait 22
+up 10
+wait 22
+left 122
+wait 22
+down 42
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+start 6
+wait 58
+a 6
+wait 70
+a 6
+wait 66
+a 6
+wait 212
+up 6 6 27
+a 6
+wait 430
+down 42
+wait 22
+left 426
+wait 22
+down 10
+wait 22
+left 122
+wait 22
+left 10
+wait 22
+up 22
+wait 154
+right 154
+wait 22
+right 10
+wait 22
+up 90
+wait 184
+left 58
+wait 22
+down 42
+wait 22
+left 42
+wait 22
+up 5
+wait 24
+a 6
+wait 105
+a 6
+wait 60
+down 5
+wait 16
+a 6
+wait 78
+up 5 5 21
+a 6
+wait 108
+a 6
+wait 125
+a 6
+wait 102
+a 6
+wait 180
+down 5 2 23
+a 6
+wait 78
+up 5 6 20
+a 6
+wait 108
+a 6
+wait 125
+a 6
+wait 102
+a 6
+wait 180
+down 5 3 23
+a 6
+wait 78
+up 5 13 20
+a 6
+wait 108
+a 6
+wait 125
+a 6
+wait 102
+a 6
+wait 180
+b 6 12 7
+b 6
+wait 117
+right 154
+wait 22
+left 58
+wait 22
+up 42
+wait 22
+right 106
+wait 22
+up 10
+wait 184
+left 58
+wait 22
+up 10
+wait 184
+right 58
+wait 22
+up 10
+wait 184
+left 122
+wait 22
+down 42
+wait 22
+left 42
+wait 22
+up 5
+wait 24
+a 6
+wait 105
+a 6
+wait 60
+down 5 6 23
+a 6
+wait 78
+up 5 17 20
+a 6
+wait 108
+a 6
+wait 125
+a 6
+wait 102
+a 6
+wait 180
+down 5
+wait 23
+a 6
+wait 78
+up 5 8 20
+a 6
+wait 108
+a 6
+wait 125
+a 6
+wait 102
+a 6
+wait 180
+up 5
+wait 23
+a 6
+wait 78
+up 5 9 20
+a 6
+wait 108
+a 6
+wait 125
+a 6
+wait 102
+a 6
+wait 180
+up 5 3 23
+a 6
+wait 78
+up 5 5 20
+a 6
+wait 108
+a 6
+wait 125
+a 6
+wait 102
+a 6
+wait 180
+@ shop d35e=136 d31d=15 d347=5 d348=88 d349=1
+b 5 14 7
+b 5
+wait 167
+right 154
+wait 22
+right 10
+wait 22
+up 42
+wait 22
+right 10
+wait 22
+up 10
+wait 184
+left 58
+wait 22
+up 10
+wait 184
+right 58
+wait 22
+up 10
+wait 184
+left 58
+wait 22
+up 10
+wait 184
+down 74
+wait 22
+left 138
+wait 22
+left 10
+wait 22
+down 45
+wait 153
+start 6
+wait 58
+a 6
+wait 70
+a 6
+wait 66
+a 6
+wait 212
+up 6
+wait 27
+a 6
+wait 430
+left 138
+wait 22
+left 10
+wait 22
+up 138
+wait 22
+left 90
+wait 22
+up 58
+wait 22
+left 122
+wait 167
+left 63
+wait 55
+down 42
+wait 22
+left 74
+wait 22
+up 106
+wait 167
+a 5 7 37
+a 5
+wait 63
+right 5
+wait 22
+down 5
+wait 22
+a 6
+wait 310
+b 5 14 7
+b 5
+wait 67
+up 90
+wait 167
+left 218
+wait 22
+left 10
+wait 167
+down 54
+wait 76
+down 58
+wait 22
+left 186
+wait 22
+left 10
+wait 22
+up 26
+wait 22
+right 90
+wait 22
+up 58
+wait 22
+left 42
+wait 167
+up 22
+wait 154
+@ gate d35e=193 d356=255
+up 140
+wait 62
+b 6 24 7
+b 6
+wait 61
+up 76
+wait 164
+up 296
+wait 65
+b 6 31 7
+b 6
+wait 79
+up 122
+wait 65
+right 106
+wait 22
+up 122
+wait 22
+left 74
+wait 22
+up 74
+wait 22
+up 60
+wait 72
+b 6 33 7
+b 6
+wait 63
+up 42
+wait 22
+right 26
+wait 22
+up 154
+wait 22
+up 10
+wait 22
+up 60
+wait 72
+b 6 33 7
+b 6
+wait 63
+@ guards d35e=34 d362=11 d361=105
+left 10
+wait 22
+up 10
+wait 22
+up 5
+wait 21
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5 2 17
+a 6
+wait 56
+a 5
+wait 280
+b 5 14 7
+b 5
+wait 67
+up 190
+wait 62
+b 6 37 7
+b 6
+wait 57
+up 180 2 30
+left 47
+wait 30
+b 6 33 7
+b 6
+wait 52
+down 13
+wait 22
+left 66
+wait 25
+up 147 3 30
+right 68
+wait 21
+up 55
+wait 35
+up 186
+wait 22
+right 10
+wait 22
+up 10
+wait 167
+up 75
+wait 67
+b 6 37 7
+b 6
+wait 57
+right 10
+wait 22
+up 122
+wait 22
+left 90
+wait 22
+up 186
+wait 22
+left 10
+wait 22
+up 10
+wait 167
+up 75
+wait 67
+b 6 37 7
+b 6
+wait 57
+up 42
+wait 22
+left 10
+wait 167
+@ entrance d35e=34 d362=4 d361=32
+start 6
+wait 60
+down 5 3 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=34 d362=4 d361=32 d356=255 d16d=166 d18c=52 d31d=15

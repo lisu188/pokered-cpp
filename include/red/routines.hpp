@@ -37,4 +37,12 @@ bool npcDirections(Game& g, Word& next);
 bool criticalThreshold(Game& g, Word& next);
 bool resolveCritical(Game& g, Word& next);
 bool statusPenalty(Game& g, Word& next);
+bool consumePP(Game& g, Word& next);
+bool refundPP(Game& g, Word& next);
+bool resetStatStages(Game& g, Word& next);
+bool residualDamage(Game& g, Word& next);
+bool trainerPotion(Game& g, Word& next);
+bool storePlayerHealth(Game& g, Word& next);
+bool clearVolatileStatus(Game& g, Word& next);
+bool restoreBattleStats(Game& g, Word& next);
 } // namespace red::routines

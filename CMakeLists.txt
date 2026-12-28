@@ -9,6 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(RED_ROM "" CACHE FILEPATH "User-supplied unmodified English Red .gb")
 option(RED_BUILD_SDL "Build the SDL3 desktop application" ON)
 option(RED_FETCH_SDL "Fetch a pinned SDL3 release if missing" OFF)
+option(RED_CAMPAIGN_TESTS "Run the long C++ campaign tests" OFF)
 option(RED_REFERENCE_TESTS "Compare with an independently installed PyBoy 2.9.1" OFF)
 
 add_library(red_core STATIC
@@ -80,6 +81,14 @@ if(BUILD_TESTING)
     endforeach()
     target_link_libraries(red_replay PRIVATE red_program)
     add_test(NAME gameplay COMMAND red_replay "${CMAKE_CURRENT_SOURCE_DIR}/tests/opening.txt")
+    add_executable(red_campaign tests/campaign.cpp)
+    target_link_libraries(red_campaign PRIVATE red_program)
+    set(CAMPAIGN "${CMAKE_CURRENT_SOURCE_DIR}/tests/campaign.list")
+    add_test(NAME campaign_opening COMMAND red_campaign "${CAMPAIGN}" --through opening)
+    if(RED_CAMPAIGN_TESTS)
+        add_test(NAME campaign COMMAND red_campaign "${CAMPAIGN}")
+        add_test(NAME campaign_generated COMMAND red_campaign "${CAMPAIGN}" --exact)
+    endif()
     if(RED_REFERENCE_TESTS)
         add_test(NAME reference COMMAND Python3::Interpreter
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/reference.py" --rom "${RED_ROM}"

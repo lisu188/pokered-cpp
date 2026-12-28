@@ -66,12 +66,13 @@ Word Game::dispatch() {
     return program_.banks[pc < 0x4000 ? 0 : bank](*this, pc);
 }
 
-void Game::runUntil(Tick end, int stopPC) {
+void Game::runUntil(Tick end, int stopPC, Stop stop) {
     deadline_ = end;
-    while (now < end && pc != stopPC) {
+    stop_ = stop;
+    while (now < deadline_ && pc != stopPC) {
         if (halted) {
             if (!pending()) {
-                auto wait = std::min<Tick>(end - now, display.untilVBlank());
+                auto wait = std::min<Tick>(deadline_ - now, display.untilVBlank());
                 if (serialLeft_) wait = std::min<Tick>(wait, serialLeft_);
                 if (timerControl_ & 4) wait = std::min<Tick>(wait, 4);
                 advance(unsigned(wait));
@@ -183,7 +184,11 @@ void Game::writePort(Word address, Byte value) {
     case 0xff06: modulo_ = value; break;
     case 0xff07: timerControl_ = value & 7; break;
     case 0xff0f: interrupts = value & 31; break;
-    case 0xff40: display.setControl(value); break;
+    case 0xff40:
+        if (stop_ == Stop::lcdChange && display.enabled() != bool(value & 0x80))
+            deadline_ = now;
+        display.setControl(value);
+        break;
     case 0xff41: stat_ = value & 0x78; break;
     case 0xff42: display.scrollY = value; break;
     case 0xff43: display.scrollX = value; break;

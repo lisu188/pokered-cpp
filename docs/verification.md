@@ -16,6 +16,7 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks and the visible tilemap copied to VRAM. Check entrance lookup at all 813 warp records |
 | `species` | Load all 151 species, compare base data and calculate five stats and experience thresholds at five levels |
 | `gameplay` | A fixed-clock input replay, audio activity, first battle, save, and Continue from the committed save |
+| `campaign_opening` | First chapter of the C++ campaign, including state assertions and a valid save |
 | `desktop` | The built SDL3 app with dummy video and audio, software render readback, integer scaling, and invalid-save protection |
 | `controller` | Use an SDL3 virtual gamepad to play the opening, save, start a new desktop session, Continue and unplug. Check the stick, pause, palette, mute and quit controls |
 
@@ -27,6 +28,32 @@ To inspect the fixed-clock route, run the replay executable with
 `--trace build/private_` to save a timing CSV and labeled grayscale frames
 locally. Replay executables are in `build/Release/` for a multi-configuration
 Release build and `build/` for Ninja or Makefiles.
+
+## C++ campaign
+
+The [campaign manifest](../tests/campaign.list) orders 23 recordings
+with 1,165,002 input samples. Run these commands from the source directory.
+Use `build/Release/red_campaign.exe` for a Visual Studio Release build.
+
+```sh
+./build/red_campaign tests/campaign.list
+./build/red_campaign tests/campaign.list --exact
+```
+
+By default the test plays the entire route. Pass `--through champion` to
+stop after the credits or `--through first-gym` to stop after Brock.
+To register both long tests in CTest, configure with `-DRED_CAMPAIGN_TESTS=ON`.
+The runner boots from an empty battery. It creates a new game instance
+for every recording and passes only the previous completed in-game save
+to the next one. It checks named milestones against memory and requires a
+valid save before a restart. No memory values from the recordings are
+written into the game.
+
+The desktop polls at fixed time intervals. The campaign runner starts
+at a measured clock offset and adjusts input timing when the game turns
+the LCD on or off. This matters because a small delay can change an
+encounter. The independent test below additionally checks the screen,
+tilemap and player data at the reference clock for every sample.
 
 ## Independent comparison
 
@@ -81,17 +108,19 @@ The comparison finishes each recording with a byte-by-byte check of all
 | [power-plant.txt](../tests/power-plant.txt) | 33,758 | Fly, Surf, use the Master Ball on Zapdos and reach Cinnabar Island |
 | [mansion.txt](../tests/mansion.txt) | 48,230 | Operate the statues, find the Secret Key, answer the six quiz questions and earn the Volcano Badge |
 | [viridian-gym.txt](../tests/viridian-gym.txt) | 31,700 | Reposition the trainer, use the spinners and defeat Giovanni for the Earth Badge |
-| [resume.txt](../tests/resume.txt) | 1,510 | Continue with all eight badges, five party members and TM27 |
+| [league-gate.txt](../tests/league-gate.txt) | 53,209 | Defeat the rival on Route 22, deposit items, shop, present all eight badges and reach Victory Road |
+| [victory-road.txt](../tests/victory-road.txt) | 41,267 | Solve the four boulder switches, drop a rock through the hole and reach Indigo Plateau |
+| [elite-four.txt](../tests/elite-four.txt) | 57,151 | Lead with Zapdos, learn Thunder, defeat Lorelei, Bruno, Agatha and Lance, and save |
+| [champion.txt](../tests/champion.txt) | 32,430 | Switch to Charizard, win the final battle, enter the Hall of Fame and let the game save automatically during the ending |
+| [postgame.txt](../tests/postgame.txt) | 38,803 | Restart in Pallet Town, check the Hall of Fame PC, navigate Cerulean Cave and catch Mewtwo with an Ultra Ball |
+| [resume.txt](../tests/resume.txt) | 1,510 | Continue inside the cave and check all eight badges, the full party and Mewtwo's level, HP and status |
 
-The fixed-clock desktop loop and the reference can sample input at
-different instants. Even small timing differences can affect encounters.
-The longer recordings use the reference clock and are run with
-`tools/reference.py`. The start of each continuation requires the preceding
-recording. Each command is a button and a hold duration in frames, optionally
+Each continuation requires the preceding recording. Each command is a
+button and a hold duration in samples, optionally
 followed by a repeat count and release duration. A line starting with
 `@` gives a checkpoint label and optional hexadecimal WRAM addresses with
 expected values.
 
-These tests cover specified routes, saved data and finite cases. They do
-not compare audio waveforms, establish full campaign equivalence or test
-physical controller and sound output on every system.
+These tests cover one path through the campaign. Other choices and
+timings can produce different encounters. The tests do not compare audio
+waveforms or verify physical controllers and speakers.

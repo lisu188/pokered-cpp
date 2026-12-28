@@ -49,7 +49,12 @@ python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.ts
   values read across the intervening code. In Viridian Gym, sprite collision
   handling can read beyond the 16 regular sprite masks. The build preserves
   the two bytes for each possible offset of its eight-bit lookup. These bits
-  are also written into the save.
+  are also written into the save. Some inventory operations calculate an
+  unused price with a null price table. The translated data includes the
+  three bytes read for each ordinary item ID below 0xc4, even when the
+  current menu does not display a price. The 20-byte trainer name copies
+  for Agatha and Lance also read past a terminator into the routine for
+  displaying move names.
 - `translation.txt` records the input fingerprint and checks performed.
 
 ## Address map
@@ -93,7 +98,7 @@ bank, PC, registers and game state.
 | [src/overworld.cpp](../src/overworld.cpp) | Player inputs, passability, tile pairs, map scrolling, flags, and play time |
 | [src/movement.cpp](../src/movement.cpp) | Facing direction, scripted steps, NPCs, player and boulder coordinates, warp entrances and pads |
 | [src/memory.cpp](../src/memory.cpp) | Block copies, fills, sprite clearing and screen rectangles |
-| [src/battle.cpp](../src/battle.cpp) | Opponent party, HP bar, type matchups, badges, critical hits and status penalties |
+| [src/battle.cpp](../src/battle.cpp) | Parties, HP, potions, residual damage, type matchups, badges, critical hits, PP and status changes |
 | [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC, money arithmetic |
 | [src/math.cpp](../src/math.cpp) | Arithmetic helpers and battery checksum |
 | [src/display.cpp](../src/display.cpp) | Background, window, sprites, palette changes, and LCD timing |

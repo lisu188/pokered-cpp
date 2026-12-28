@@ -14,12 +14,9 @@ from translate import source_bytes
 KEYS = {"a": 1, "b": 2, "select": 4, "start": 8, "right": 16,
         "left": 32, "up": 64, "down": 128, "wait": 0}
 TESTS = Path(__file__).resolve().parents[1] / "tests"
-CAMPAIGN = (
-    "opening", "route", "first-gym", "cerulean", "second-gym",
-    "third-gym", "rock-tunnel", "fourth-gym", "hideout", "tower",
-    "silph", "sabrina", "cycling-road", "safari-zone",
-    "power-plant", "mansion", "viridian-gym", "resume",
-)
+CAMPAIGN = tuple((TESTS / "campaign.list").read_text(encoding="utf-8").split())
+if not CAMPAIGN or any(not name.replace("-", "").isalpha() for name in CAMPAIGN):
+    raise ValueError("Invalid campaign manifest")
 
 
 def recording(path, checkpoints=None):

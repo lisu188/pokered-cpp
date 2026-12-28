@@ -17,7 +17,7 @@ void recording(const std::string& path, Advance advance, Mark mark) {
         if (key == "@") {
             std::string label;
             if (!(row >> label)) throw std::runtime_error("Missing checkpoint label");
-            mark(label);
+            mark(label, row);
             continue;
         }
         int hold = 0, count = 1, gap = 0;

@@ -56,6 +56,7 @@ class TranslationTest(unittest.TestCase):
 
     def test_data_overlaps(self):
         source = bytearray([0xff]) * 1048576
+        source[:0x249] = bytes(i % 251 + 1 for i in range(0x249))
         pos = offset(3, 0x6799)
         source[pos:pos + 16] = bytes(range(1, 17))
         coords = offset(0x18, 0x455e)
@@ -64,14 +65,17 @@ class TranslationTest(unittest.TestCase):
         source[coords:coords + 8] = bytes([1, 2, 3, 0xff, 5, 6, 0xff, 7])
         data = bytearray(len(source))
         preserve_data_reads(source, data)
-        self.assertEqual(data[0], source[0])
-        self.assertEqual(data[1], 0)
+        self.assertEqual(data[:0x249], source[:0x249])
+        self.assertEqual(data[0x249], 0)
         self.assertEqual(data[pos:pos + 15], source[pos:pos + 15])
         self.assertEqual(data[pos + 15], 0)
         self.assertEqual(data[coords:coords + 7], source[coords:coords + 7])
         self.assertEqual(data[coords + 7], 0)
         self.assertEqual(data[masks:masks + 256], source[masks:masks + 256])
         self.assertEqual(data[masks + 256], 0)
+        name = offset(0x0e, 0x5b81)
+        self.assertEqual(data[name:name + 20], source[name:name + 20])
+        self.assertEqual(data[name + 20], 0)
         source[coords:coords + 100] = bytes(100)
         with self.assertRaisesRegex(ValueError, "coordinate scan"):
             preserve_data_reads(source, data)

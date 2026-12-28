@@ -96,7 +96,7 @@ struct ControllerTest {
         for (auto key : {"up", "down", "left", "right", "a", "b", "start", "select"})
             input(0, key);
 
-        recording(path, [&](int n, const auto& key) { input(n, key); }, [](const auto&) {});
+        recording(path, [&](int n, const auto& key) { input(n, key); }, [](const auto&, auto&) {});
         require(app->saved_ && app->game_.completedSave == readSave(options.save), "Desktop save");
         const auto before = app->game_.state();
         require(before.level == 6 && before.map == 0, "Rival battle");

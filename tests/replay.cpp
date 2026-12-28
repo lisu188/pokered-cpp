@@ -138,7 +138,7 @@ public:
 
     void replay(const std::string& file) {
         recording(file, [&](int n, const auto& key) { advance(n, input.at(key)); },
-                  [&](const auto& label) { mark(label); });
+                  [&](const auto& label, auto&) { mark(label); });
     }
 };
 } // namespace

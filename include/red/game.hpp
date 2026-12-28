@@ -48,7 +48,10 @@ public:
     Save completedSave{};
 
     void runFrame(Byte buttons);
-    void runUntil(Tick end, int stopPC = -1);
+    // Recorded button changes can be aligned to LCD power transitions.
+    // The normal desktop scheduler always runs to its absolute deadline.
+    enum class Stop { deadline, lcdChange };
+    void runUntil(Tick end, int stopPC = -1, Stop stop = Stop::deadline);
     Word dispatch();
     State state() const;
     std::string describe() const;
@@ -98,6 +101,7 @@ public:
 private:
     const Program& program_;
     Tick deadline_ = 0, nextFrame_ = 0;
+    Stop stop_ = Stop::deadline;
     unsigned enableDelay_ = 0;
     Word divider_ = 0;
     Byte select_ = 0x30, serialData_ = 0, serialControl_ = 0;

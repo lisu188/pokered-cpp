@@ -1,5 +1,5 @@
-# Resume in Viridian City with all eight badges and TM27.
+# Restart in Cerulean Cave. Check the full party and Mewtwo's level, HP and status.
 wait 550
 a 6 70 6
 wait 120
-@ continued d35e=1 d163=5 d164=180 d168=75 d18c=51 d356=255 d173=91 d340=227
+@ continued d35e=227 d362=27 d361=14 d5a2=1 d163=6 d164=75 d168=180 d169=131 d18c=56 d247=131 d249=47 d24b=64 d268=70 d356=255

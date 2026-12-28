@@ -17,7 +17,7 @@ Byte arbitrary() { return Byte(randomBytes()); }
 int tests = 0;
 
 template<class Setup>
-void compare(Byte bank, Word address, int cases, Setup setup) {
+void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentinel) {
     auto base = std::make_unique<Game>(translatedProgram());
     std::generate(base->ram.begin(), base->ram.end(), arbitrary);
     std::generate(base->sram.begin(), base->sram.end(), arbitrary);
@@ -40,11 +40,11 @@ void compare(Byte bank, Word address, int cases, Setup setup) {
         auto& expected = *reference;
         expected.useNative = false;
         const Tick start = g.now;
-        g.runUntil(start + 300'000, sentinel);
-        expected.runUntil(start + 300'000, sentinel);
+        g.runUntil(start + 300'000, stop);
+        expected.runUntil(start + 300'000, stop);
         const auto& a = g.r;
         const auto& b = expected.r;
-        if (g.pc != sentinel || expected.pc != sentinel || !g.nativeCalls ||
+        if (g.pc != stop || expected.pc != stop || !g.nativeCalls ||
             a.af() != b.af() || a.bc() != b.bc() || a.de() != b.de() || a.hl() != b.hl() ||
             a.sp != b.sp || g.bank != expected.bank || g.ram != expected.ram ||
             g.high != expected.high || g.sram != expected.sram || g.now != expected.now ||
@@ -68,6 +68,68 @@ void compare(Byte bank, Word address, int cases, Setup setup) {
 
 int main() try {
     auto keep = [](Game&, int) {};
+    compare(15, 0x443d, 4096, [](Game& g, int n) {
+        const bool enemy = n & 1;
+        const Word at = enemy ? 0xcfe6 : 0xd015;
+        const Word max = Word(n / 4);
+        const Word hp = n & 4 ? Word(max / 3) : Word(max % 31);
+        g.r.hl(at);
+        g.write(at, hi(hp));
+        g.write(Word(at + 1), lo(hp));
+        g.write(Word(at + 14), hi(max));
+        g.write(Word(at + 15), lo(max));
+        g.write(0xfff3, Byte(enemy));
+        g.write(enemy ? 0xd069 : 0xd064, Byte(n / 2));
+        g.write(enemy ? 0xd071 : 0xd06c, n % 17 ? Byte(n / 32 % 16) : 255);
+    }, 0x44f6);
+    compare(14, 0x66da, 2048, [](Game& g, int n) {
+        const Word hp = Word(n / 2);
+        const Word max = Word(hp + ((n & 1) ? 128 : n % 39));
+        g.r.b = Byte(n);
+        g.write(0xcfe6, hi(hp));
+        g.write(0xcfe7, lo(hp));
+        g.write(0xcff4, hi(max));
+        g.write(0xcff5, lo(max));
+    }, 0x6718);
+    compare(15, 0x4d43, 192, [](Game& g, int n) {
+        g.write(0xcc2f, Byte(n % 6));
+        for (Word p = 0xd015; p <= 0xd018; ++p) g.write(p, arbitrary());
+    });
+    compare(4, 0x7a37, 512, [](Game& g, int n) {
+        const Word at = n & 1 ? 0xd062 : 0xd067;
+        g.r.hl(at);
+        for (int i = 0; i < 3; ++i) g.write(Word(at + i), Byte(n / 2 + i));
+    });
+    compare(4, 0x7a4a, 256, [](Game& g, int n) {
+        g.r.hl(Word(0xcc00 + n));
+        g.r.de(Word(0xcd00 - n));
+    });
+    compare(26, 0x4000, 6 * 4 * 5 * 16, [](Game& g, int n) {
+        const Byte slot = Byte(n % 6), index = Byte(n / 6 % 4);
+        const int branch = n / 24 % 5;
+        g.r.de(0xccdc);
+        g.write(g.r.de(), branch == 1 ? 0xa5 : 0x0a);
+        g.write(0xd062, Byte((arbitrary() & 0xf8) | (branch == 2 ? 3 : 0)));
+        g.write(0xd063, Byte((arbitrary() & 0xbf) | (branch == 3 ? 0x40 : 0)));
+        g.write(0xd064, Byte((arbitrary() & 0xf7) | (branch == 4 ? 8 : 0)));
+        g.write(0xcc2f, slot);
+        g.write(0xcc2e, index);
+        g.write(Word(0xd02d + index), Byte((n / 120) * 17));
+        g.write(Word(0xd188 + slot * 44 + index), arbitrary());
+    });
+    compare(15, 0x6373, 6 * 4 * 2 * 16, [](Game& g, int n) {
+        const bool enemy = n % 2;
+        const Byte slot = Byte(n / 2 % 6), index = Byte(n / 12 % 4);
+        g.write(0xfff3, Byte(enemy));
+        g.write(enemy ? 0xcfe8 : 0xcc2f, slot);
+        g.write(enemy ? 0xcce2 : 0xcc2e, index);
+        g.write(Word((enemy ? 0xcffe : 0xd02d) + index), arbitrary());
+        g.write(Word((enemy ? 0xd8c1 : 0xd188) + slot * 44 + index), Byte((n / 48) * 17));
+    });
+    compare(4, 0x7a43, 256, [](Game& g, int n) {
+        g.r.hl(Word(0xcd00 + n));
+        g.r.a = Byte(n);
+    });
     for (Word pc : {0x6d27, 0x6d64})
         compare(15, pc, 4096, [pc](Game& g, int n) {
             const bool player = n & 1;

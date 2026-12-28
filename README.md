@@ -101,6 +101,13 @@ lists symbols, addresses and C++ source locations. For example, search for
 links to reads and writes of named game state and hardware registers.
 Search the C++ files for `mem::wCurMap` to follow the current map.
 
+To play the recorded single-player campaign headlessly, run
+`./build/red_campaign tests/campaign.list` on Linux or
+`.\build\Release\red_campaign.exe tests/campaign.list` on Windows.
+This C++ test starts with an empty save and uses in-game button presses
+through all eight Gyms, the League, credits and a postgame capture.
+It keeps saves in memory. Add `--through first-gym` for a shorter check.
+
 - [Translation and runtime](docs/architecture.md) covers the address map,
   generated sources, handwritten game logic and timing.
 - [Verification](docs/verification.md) explains the test recordings, build

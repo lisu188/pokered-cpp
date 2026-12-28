@@ -1,0 +1,444 @@
+# Move Zapdos into the lead, learn Thunder, and face Lorelei, Bruno,
+# Agatha and Lance. Save with all four battles complete.
+wait 550
+a 6 69 6
+a 6
+wait 126
+@ continued d35e=174 d356=255 d164=180 d18c=53
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5 4 17
+a 6
+wait 56
+down 5
+wait 17
+a 6
+wait 56
+up 5 4 17
+a 6
+wait 192
+b 5 14 7
+b 5
+wait 67
+@ lead d164=75 d168=180 d18c=50
+start 6
+wait 58
+down 5
+wait 17
+a 6
+wait 70
+down 5
+wait 23
+a 5
+wait 44
+a 6
+wait 115
+a 6
+wait 212
+b 5 36 7
+b 5
+wait 103
+start 6
+wait 58
+a 6
+wait 70
+a 5
+wait 44
+a 6
+wait 115
+a 6
+wait 212
+b 5 36 7
+b 5
+wait 103
+@ thunder d18c=52 d175=87 d18a=10
+up 52
+wait 223
+right 10
+wait 22
+up 26
+wait 22
+up 5
+wait 24
+a 6
+wait 48
+a 5 29 37
+a 5
+wait 65
+down 5
+wait 20
+a 6
+wait 76
+down 5 10 23
+a 6
+wait 115
+a 5 9 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 6 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 8 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 8 37
+a 5
+wait 64
+a 6
+wait 76
+down 5 5 23
+a 6
+wait 115
+a 6
+wait 97
+a 5 10 37
+a 5
+wait 63
+a 6
+wait 76
+up 5 5 23
+a 6
+wait 115
+a 5 8 37
+a 5
+wait 63
+up 5
+wait 24
+a 5 357 7
+b 5 20 7
+b 5
+wait 107
+start 6
+wait 58
+down 5 2 17
+a 6
+wait 70
+down 5 15 23
+a 5
+wait 44
+a 6
+wait 115
+a 6
+wait 177
+b 5 24 7
+b 5
+wait 73
+@ lorelei d35e=245 d18c=53 d16d=176 d188=23
+left 10
+wait 22
+up 26
+wait 22
+up 52
+wait 252
+right 10
+wait 22
+up 26
+wait 22
+up 5
+wait 24
+a 6
+wait 48
+a 5 30 37
+a 5
+wait 63
+down 5
+wait 20
+a 6
+wait 76
+down 5 12 23
+a 6
+wait 115
+a 5 6 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 6 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 6 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 5 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 5 37
+a 5
+wait 63
+up 5
+wait 24
+a 6
+wait 26
+down 5
+wait 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 455 7
+b 5 20 7
+b 5
+wait 107
+start 6
+wait 58
+down 5 2 17
+a 6
+wait 70
+down 5 7 23
+a 5
+wait 44
+a 6
+wait 115
+a 6
+wait 177
+b 5 24 7
+b 5
+wait 73
+@ bruno d35e=246 d16d=172 d173=65 d188=10
+left 10
+wait 22
+up 26
+wait 22
+up 52
+wait 252
+right 10
+wait 22
+up 26
+wait 22
+up 5
+wait 24
+a 6
+wait 48
+a 5 32 37
+a 5
+wait 65
+down 5
+wait 20
+a 6
+wait 76
+down 5 11 23
+a 6
+wait 115
+a 5 5 37
+a 5
+wait 63
+a 6
+wait 76
+down 5
+wait 23
+a 6
+wait 115
+a 5 6 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 7 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 5 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 6 37
+a 5
+wait 63
+up 5
+wait 24
+a 5 511 7
+b 5 20 7
+b 5
+wait 107
+start 6
+wait 58
+down 5 2 17
+a 6
+wait 70
+down 5 15 23
+a 5
+wait 44
+a 6
+wait 115
+a 6
+wait 177
+b 5 24 7
+b 5
+wait 73
+@ agatha d35e=247 d18c=54 d188=0 d16d=181 d16f=0
+left 10
+wait 22
+up 26
+wait 22
+up 52
+wait 902
+up 135
+wait 110
+up 10
+wait 22
+up 5
+wait 24
+a 6
+wait 48
+a 5 34 37
+a 5
+wait 64
+down 5
+wait 20
+a 6
+wait 76
+down 5 10 23
+a 6
+wait 115
+a 5 9 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 3 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 4 37
+a 5
+wait 63
+a 6
+wait 76
+down 5 5 23
+a 6
+wait 115
+a 6
+wait 97
+a 5 8 37
+a 5
+wait 63
+a 6
+wait 76
+up 5 5 23
+a 6
+wait 115
+a 5 5 37
+a 5
+wait 63
+a 6
+wait 76
+a 6
+wait 115
+a 5 7 37
+a 5
+wait 64
+a 6
+wait 76
+down 5 5 23
+a 6
+wait 115
+a 6
+wait 97
+a 5 8 37
+a 5
+wait 63
+a 6
+wait 76
+up 5 4 23
+a 6
+wait 115
+a 5 7 37
+a 5
+wait 63
+a 6
+wait 76
+down 5 2 23
+a 6
+wait 115
+a 5 4 37
+a 5
+wait 63
+up 5
+wait 24
+a 6
+wait 26
+down 5 2 14
+select 5
+wait 60
+select 5
+wait 40
+a 5 105 7
+@ agility d35e=113 d18c=55 d176=97 d057=2
+a 6 3 7
+a 6
+wait 40
+a 5 189 7
+b 5 20 7
+b 5
+wait 107
+b 5 52 7
+b 5
+wait 131
+start 6
+wait 58
+down 5 2 17
+a 6
+wait 70
+down 5 15 23
+a 5
+wait 44
+a 6
+wait 115
+a 6
+wait 177
+b 5 24 7
+b 5
+wait 73
+@ lance d35e=113 d16d=184 d188=5 d18c=55 d356=255
+start 6
+wait 60
+down 5 2 14
+a 6
+wait 140
+a 6 39 6
+a 6
+wait 126
+@ saved d35e=113 d362=6 d361=2 d163=5 d164=75 d168=180 d863=66 d864=66 d865=66 d866=194
