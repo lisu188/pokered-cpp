@@ -2,6 +2,7 @@
 /build*/
 /out/
 /generated/
+/third_party/SDL3/
 translated/
 app_icon.hpp
 _deps/

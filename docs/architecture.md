@@ -2,8 +2,9 @@
 
 ## What runs
 
-The input is one specific English Red cartridge. A Python build step decodes
-the mapped instructions into C++20. Each bank compiles into the game.
+The one-time import reads a specific English Red cartridge. It converts the
+mapped instructions into C++20 and the rest of the game into C++ data.
+Each bank compiles into the game.
 Generated C++ uses named functions, direct arithmetic, control transfers,
 memory operations and resumable addresses. It retains the original register
 and flag conventions because callers depend on them. The hot path has no
@@ -15,13 +16,24 @@ functions in addition to the readable gameplay routines.
 
 ## Reproducing the translation
 
-After configuring CMake with `RED_ROM`, run
-`cmake --build build --target translate`. Files go under
-`build/translated/`. For a translation without CMake, use Python 3.10+.
+If you already have the C++ sources, skip this step. CMake automatically
+uses `translated/` beside `CMakeLists.txt`. You can also select the folder
+with `RED_TRANSLATED_DIR`. The source build does not open a cartridge or
+run the translator. It checks for all 65 C++ code files, the C++ data
+file, memory names and any icons needed by the selected desktop target.
+
+To generate a new set of files, use Python 3.10+ in the public checkout.
+Write to a new directory when preserving edits to an earlier translation.
 
 ```sh
-python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.tsv --out build/translated
+python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.tsv --out translated
 ```
+
+For translator development, configuring a different build with `RED_ROM`
+and running `cmake --build build --target translate` generates
+`build/translated/`. That build tracks importer and cartridge changes.
+The optional [importer](../cmake/Cartridge.cmake) contains all Python
+discovery and reference tests. Standalone source packages omit this file.
 
 - `bank00.cpp` through `bank63.cpp` contain the 64 ROM banks. Filenames use
   decimal indices. Addresses, bank labels and function names use hexadecimal.

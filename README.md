@@ -1,41 +1,55 @@
 # Pokémon Red • C++20 and SDL3
 
-Build a desktop version of English Pokémon Red from your own cartridge dump.
-The translator runs once at build time. The resulting program runs natively
-with SDL3 for video, controls and audio. Gameplay uses a mixture of named
-C++ routines and generated C++ control flow that preserves the original
-eight-bit arithmetic, memory layout and timing.
+Build and run English Pokémon Red as a C++20 desktop application with SDL3
+video, controls and audio. Once you have the translated C++ files, you can
+configure, compile, test and play without a ROM, Python or an emulator.
+Gameplay uses named C++ routines and generated C++ control flow that
+preserves the original eight-bit arithmetic, memory layout and timing.
 
 The repository contains source, a code address map, tools and tests. It has
 no cartridge, game assets, saves or playable binary. Keep your build directory,
 generated C++ and executable private. They contain material from your cartridge.
 
-## Build on Windows
+## Build from existing C++
 
-Use a 64-bit Visual Studio 2022 installation with Desktop development with
-C++, CMake 3.24 or newer, and Python 3.10 or newer. From PowerShell in this
-checkout, replace the path with your local file.
+Use CMake 3.24 or newer, a C++20 compiler and SDL3 3.2 or newer. The
+standalone private project already has a `translated/` directory next to
+`CMakeLists.txt`. A public checkout can use the same directory in either
+of two ways.
+
+* Copy your private `translated/` into the checkout. Git ignores it.
+* Keep it elsewhere and add `-DRED_TRANSLATED_DIR="D:/Games/Red/translated"`
+  or `-DRED_TRANSLATED_DIR="$HOME/red/translated"` to the configure command.
+
+An existing `build/translated/` also works. Keep it outside the new build
+directory. Start with a fresh build directory so an old import setting
+cannot trigger a new translation. The C++ build never regenerates the files
+you edit. See [the translation guide](docs/architecture.md) for a source map.
+
+### Windows x64
+
+Install Visual Studio 2022 with Desktop development with C++. In PowerShell
+inside the project, run
 
 ```powershell
-$rom = 'D:\Games\Pokemon Red.gb'
-cmake -S . -B build -G "Visual Studio 17 2022" -A x64 "-DRED_ROM=$rom" -DRED_FETCH_SDL=ON
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release --parallel 4
 ctest --test-dir build -C Release --output-on-failure
 .\build\Release\pokered.exe
 ```
 
-With the fetch option, CMake can download the official SDL3 development
-archive and verify its SHA-256. For an offline build, point
-`-DSDL3_DIR=C:/path/to/SDL3/cmake` at a local SDK instead. Keep
-`SDL3.dll` next to the executable.
+For offline builds, use an installed SDK, set
+`-DSDL3_DIR=C:/path/to/SDL3/cmake` or place the x64 SDL development files
+under `third_party/SDL3`. If you need the SDK, add `-DRED_FETCH_SDL=ON`
+to configure. CMake can download the official SDL3 archive and verify its
+SHA-256. Keep `SDL3.dll` next to the executable.
 
-## Build on Linux
+### Linux
 
-Install a C++20 compiler, CMake, Python and the SDL3 development package
-(version 3.2 or newer). Use a local path in the first command.
+With the SDL3 development package installed, run
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRED_ROM="/path/to/Pokemon Red.gb"
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 4
 ctest --test-dir build --output-on-failure
 ./build/pokered
@@ -44,9 +58,24 @@ ctest --test-dir build --output-on-failure
 With no installed SDL3, add `-DRED_FETCH_SDL=ON` to configure. This uses
 Git to fetch SDL 3.4.18 and requires the usual
 [Linux SDL build dependencies](https://wiki.libsdl.org/SDL3/README-linux#build-dependencies).
-Use `-DRED_BUILD_SDL=OFF` for the translation and headless tests alone.
+Use `-DRED_BUILD_SDL=OFF` to build only the headless game and tests.
 
-## Supported input
+## One-time import for a new checkout
+
+Skip this section when you have the C++ files. The public repository
+omits the private game code and data. To create them locally, run the
+translator once with Python 3.10 or newer and your own cartridge file.
+Choose an empty output directory to avoid replacing local edits.
+
+```sh
+python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.tsv --out translated
+```
+
+Then follow the C++ instructions above. For work on the translator itself,
+the separate `-DRED_ROM="/path/to/Pokemon Red.gb"` build option runs the
+importer in the build tree. That option keeps the cartridge as a build
+dependency and enables Python-based tests. Do not combine it with
+`RED_TRANSLATED_DIR`.
 
 The layout is specific to one unmodified 1,048,576-byte English Red revision.
 CMake and the Python translator both reject other revisions before producing
@@ -125,7 +154,7 @@ pre-trade backups together if you need to restore them.
 
 ## Development
 
-To find a routine after building, open `build/translated/INDEX.md`. It
+To find a routine, open `INDEX.md` in your translated source directory. It
 lists symbols, addresses and C++ source locations. For example, search for
 `OverworldLoop` to find the main movement loop. The companion `MEMORY.md`
 links to reads and writes of named game state and hardware registers.

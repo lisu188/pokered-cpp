@@ -4,16 +4,14 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
 endif()
 project(pokered_cpp VERSION 0.1.0 LANGUAGES CXX)
 include(CTest)
-find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(RED_ROM "" CACHE FILEPATH "User-supplied unmodified English Red .gb")
+set(RED_TRANSLATED_DIR "" CACHE PATH "Directory containing the private C++ game sources")
 option(RED_BUILD_SDL "Build the SDL3 desktop application" ON)
 option(RED_FETCH_SDL "Fetch a pinned SDL3 release if missing" OFF)
 option(RED_CAMPAIGN_TESTS "Run the long C++ campaign tests" OFF)
-option(RED_REFERENCE_TESTS "Compare with an independently installed PyBoy 2.9.1" OFF)
 
 add_library(red_core STATIC
     src/game.cpp src/display.cpp src/audio.cpp src/save.cpp src/native.cpp
@@ -30,44 +28,56 @@ if(BUILD_TESTING)
     add_executable(red_tests tests/core.cpp)
     target_link_libraries(red_tests PRIVATE red_core)
     add_test(NAME core COMMAND red_tests)
-    add_test(NAME translator COMMAND Python3::Interpreter
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/translator.py")
 endif()
 
-if(NOT RED_ROM)
-    message(STATUS "No RED_ROM supplied. Only the cartridge-independent library and tests are available.")
-    return()
-endif()
-if(NOT EXISTS "${RED_ROM}")
-    message(FATAL_ERROR "RED_ROM does not point to an existing file.")
-endif()
-file(SHA256 "${RED_ROM}" RED_SHA256)
-if(NOT RED_SHA256 STREQUAL "5ca7ba01642a3b27b0cc0b5349b52792795b62d3ed977e98a09390659af96b7b")
-    message(FATAL_ERROR "This revision is unsupported. Supply the original English Red cartridge.")
-endif()
-
-set(PRIVATE_DIR "${CMAKE_CURRENT_BINARY_DIR}/translated")
-set(TRANSLATION "${PRIVATE_DIR}/assets.cpp")
+set(GAME_FILES assets.cpp)
 foreach(i RANGE 0 64)
     if(i LESS 10)
         set(i "0${i}")
     endif()
-    list(APPEND TRANSLATION "${PRIVATE_DIR}/bank${i}.cpp")
+    list(APPEND GAME_FILES "bank${i}.cpp")
 endforeach()
-set(LAYOUT "${CMAKE_CURRENT_SOURCE_DIR}/layout/red.tsv")
-add_custom_command(OUTPUT "${PRIVATE_DIR}/done.stamp"
-    BYPRODUCTS ${TRANSLATION} "${PRIVATE_DIR}/translation.txt" "${PRIVATE_DIR}/INDEX.md"
-               "${PRIVATE_DIR}/memory.hpp" "${PRIVATE_DIR}/MEMORY.md"
-               "${PRIVATE_DIR}/app_icon.hpp" "${PRIVATE_DIR}/pokered.ico"
-    COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/tools/translate.py"
-            --rom "${RED_ROM}" --layout "${LAYOUT}" --out "${PRIVATE_DIR}"
-    COMMAND "${CMAKE_COMMAND}" -E touch "${PRIVATE_DIR}/done.stamp"
-    DEPENDS tools/translate.py tools/app_icon.py tools/sm83.py tools/validate_flow.py tools/memory_names.py
-            "${LAYOUT}" layout/memory.tsv "${RED_ROM}"
-    COMMENT "Translating the private cartridge to C++" VERBATIM)
-add_custom_target(translate DEPENDS "${PRIVATE_DIR}/done.stamp")
+
+# Private projects need just this CMake file and the C++ sources. The public
+# checkout also offers an optional importer and independent comparison tests.
+include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/Cartridge.cmake" OPTIONAL)
+if(COMMAND red_import)
+    set(PRIVATE_DIR "${CMAKE_CURRENT_BINARY_DIR}/translated")
+elseif(RED_TRANSLATED_DIR)
+    set(PRIVATE_DIR "${RED_TRANSLATED_DIR}")
+elseif(IS_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/translated")
+    set(PRIVATE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/translated")
+elseif(RED_CORE_ONLY)
+    message(STATUS "Building only the core and its tests. For the game, set RED_TRANSLATED_DIR or add translated/ to the source directory.")
+    return()
+else()
+    message(FATAL_ERROR "The private C++ sources are missing. Restore translated/ or set RED_TRANSLATED_DIR.")
+endif()
+
+set(TRANSLATION ${GAME_FILES})
+list(TRANSFORM TRANSLATION PREPEND "${PRIVATE_DIR}/")
+if(COMMAND red_import)
+    red_import()
+else()
+    set(required ${GAME_FILES} memory.hpp)
+    if(RED_BUILD_SDL)
+        list(APPEND required app_icon.hpp)
+        if(WIN32)
+            list(APPEND required pokered.ico)
+        endif()
+    endif()
+    foreach(file IN LISTS required)
+        if(NOT EXISTS "${PRIVATE_DIR}/${file}" OR IS_DIRECTORY "${PRIVATE_DIR}/${file}")
+            message(FATAL_ERROR "Incomplete private C++ sources. Missing ${PRIVATE_DIR}/${file}")
+        endif()
+    endforeach()
+    message(STATUS "Compiling existing C++ game sources from ${PRIVATE_DIR}")
+endif()
+
 add_library(red_program STATIC ${TRANSLATION})
-add_dependencies(red_program translate)
+if(TARGET translate)
+    add_dependencies(red_program translate)
+endif()
 target_link_libraries(red_program PUBLIC red_core)
 target_include_directories(red_program INTERFACE "${PRIVATE_DIR}")
 if(MSVC)
@@ -104,25 +114,19 @@ if(BUILD_TESTING)
         add_test(NAME campaign COMMAND red_campaign "${CAMPAIGN}")
         add_test(NAME campaign_generated COMMAND red_campaign "${CAMPAIGN}" --exact)
     endif()
-    if(RED_REFERENCE_TESTS)
-        add_executable(red_move_reference tests/move_reference.cpp)
-        target_link_libraries(red_move_reference PRIVATE red_program)
-        add_test(NAME reference_moves COMMAND Python3::Interpreter
-            "${CMAKE_CURRENT_SOURCE_DIR}/tools/move_reference.py" --rom "${RED_ROM}"
-            --runner "$<TARGET_FILE:red_move_reference>" --exact)
-        foreach(name IN ITEMS squirtle bulbasaur)
-            add_test(NAME reference_${name} COMMAND Python3::Interpreter
-                "${CMAKE_CURRENT_SOURCE_DIR}/tools/reference.py" --rom "${RED_ROM}"
-                --runner "$<TARGET_FILE:red_replay>" --exact
-                --input "${CMAKE_CURRENT_SOURCE_DIR}/tests/${name}.txt")
-        endforeach()
-        add_test(NAME reference COMMAND Python3::Interpreter
-            "${CMAKE_CURRENT_SOURCE_DIR}/tools/reference.py" --rom "${RED_ROM}"
-            --runner "$<TARGET_FILE:red_replay>" --exact --through resume)
+    if(COMMAND red_reference_tests)
+        red_reference_tests()
     endif()
 endif()
 
 if(RED_BUILD_SDL)
+    # A standalone copy can include the official Windows x64 SDL development
+    # files. An explicit SDK selection always takes precedence.
+    if(MSVC AND CMAKE_SIZEOF_VOID_P EQUAL 8 AND NOT SDL3_DIR
+       AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64"
+       AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL3/cmake/SDL3Config.cmake")
+        set(SDL3_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/SDL3/cmake")
+    endif()
     find_package(SDL3 3.2 CONFIG QUIET)
     if(NOT TARGET SDL3::SDL3 AND RED_FETCH_SDL)
         include(FetchContent)
@@ -179,9 +183,8 @@ if(RED_BUILD_SDL)
         set_tests_properties(controller cable_desktop PROPERTIES ENVIRONMENT
             "SDL_VIDEO_DRIVER=dummy;SDL_AUDIO_DRIVER=dummy;SDL_RENDER_DRIVER=software")
     endif()
-    if(BUILD_TESTING)
-        add_test(NAME desktop COMMAND Python3::Interpreter
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/sdl.py" "$<TARGET_FILE:pokered>")
+    if(BUILD_TESTING AND COMMAND red_desktop_test)
+        red_desktop_test()
     endif()
     if(WIN32 AND TARGET SDL3::SDL3-shared)
         install(FILES "$<TARGET_FILE:SDL3::SDL3-shared>" DESTINATION .)

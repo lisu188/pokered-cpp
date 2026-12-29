@@ -12,6 +12,7 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | --- | --- |
 | `core` | Register arithmetic, memory and timer behavior, display, audio, serial transfer in both directions, save validation, lock release and paired replacement |
 | `translator` | Decoder coverage, branches, invalid inputs, overlapping data reads, source links, layout and recording format |
+| `source_configuration` | In a native core-only build, check the CMake target list with placeholder files, missing inputs, paths containing spaces and no importer |
 | `routine_equivalence` | Named C++ routines against generated code with the same initial state and return address |
 | `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks and the visible tilemap copied to VRAM. Check entrance lookup at all 813 warp records |
 | `species` | Load all 151 species, compare base data and calculate five stats and experience thresholds at five levels |
@@ -25,8 +26,30 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | `controller` | Use an SDL3 virtual gamepad to play the opening, save, start a new desktop session, Continue and unplug. Check the stick, pause, palette, mute and quit controls |
 | `cable_desktop` | Trade and battle with two SDL3 virtual controllers, inspect both displays and backups, reload the traded parties and disconnect one pad |
 
-The first two require only the checkout. The remaining tests need the
-supported cartridge at build time. The last three tests also need SDL3.
+The core test needs only the public C++ checkout. The translator and
+configuration tests use Python when available in a checkout without
+translated sources.
+The private C++ project runs 12 tests with SDL3 and no Python or cartridge.
+These include both virtual controller tests. The `desktop` readback test
+and `translator` test are part of the additional Python checks in a
+`RED_ROM` build.
+
+### Check a standalone build
+
+Point CMake at existing private C++ files in a fresh build and disable
+Python package discovery. These commands exercise the same C++ tests
+without running a translation. For Visual Studio, add `-A x64` to the
+configure step.
+
+```sh
+cmake -S . -B build-native -DCMAKE_BUILD_TYPE=Release -DRED_TRANSLATED_DIR="/path/to/translated" -DCMAKE_DISABLE_FIND_PACKAGE_Python3=ON
+cmake --build build-native --config Release --parallel 4
+ctest --test-dir build-native -C Release --output-on-failure --no-tests=error
+```
+
+CMake may report the Python setting as unused because this path never
+looks for Python. The input folder must contain every bank. An incomplete
+directory fails configuration and reports the missing file.
 
 The routine comparisons check the experience formula at each level from
 1 to 100 for all six coefficient records. They also cover all five stats
@@ -148,8 +171,11 @@ comparison below does not test the cable protocol.
 ## Independent comparison
 
 Install PyBoy **2.9.1** in a separate Python environment for the optional
-reference tests. Point `Python3_EXECUTABLE` at that environment when enabling
-`-DRED_REFERENCE_TESTS=ON`, or run the comparison directly.
+reference tests. For CTest, use a separate import build with `RED_ROM`,
+`-DRED_REFERENCE_TESTS=ON` and `Python3_EXECUTABLE` pointing at that
+environment. You can also compare an existing C++ build directly from the
+public checkout. Only the reference program needs the original file in
+the following command.
 
 ```sh
 python -m pip install pyboy==2.9.1
