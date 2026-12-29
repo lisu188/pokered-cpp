@@ -19,7 +19,7 @@ if not CAMPAIGN or any(not name.replace("-", "").isalpha() for name in CAMPAIGN)
     raise ValueError("Invalid campaign manifest")
 
 
-def recording(path, checkpoints=None):
+def recording(path, checkpoints=None, through=None):
     frame = 0
     for line in path.read_text(encoding="utf-8").splitlines():
         words = line.split("#")[0].split()
@@ -30,6 +30,8 @@ def recording(path, checkpoints=None):
                 for condition in words[2:]:
                     address, value = condition.split("=")
                     checkpoints.setdefault(frame, []).append((words[1], int(address, 16), int(value, 0)))
+            if through and words[1] == through:
+                return
             continue
         key = words[0]
         if len(words) not in (2, 4) or key not in KEYS:
@@ -44,6 +46,8 @@ def recording(path, checkpoints=None):
             for _ in range(gap):
                 frame += 1
                 yield "wait"
+    if through:
+        raise ValueError(f"Missing checkpoint {through}")
 
 
 def reference(image, inputs, initial_save=None, checkpoints=None):

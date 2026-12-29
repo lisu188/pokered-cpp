@@ -26,6 +26,9 @@ python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.ts
 - `bank00.cpp` through `bank63.cpp` contain the 64 ROM banks. Filenames use
   decimal indices. Addresses, bank labels and function names use hexadecimal.
 - `bank64.cpp` contains the ten-byte transfer routine executed in high RAM.
+- `app_icon.hpp` and `pokered.ico` use the cartridge's item sprite. The
+  former supplies the SDL3 window icon on each platform. The latter is
+  embedded in the Windows executable at build time.
 - `INDEX.md` lists all 3,001 generated definitions with bank, address,
   filename and line number. Comments on static branches and calls identify
   their destination when the target bank is known.
@@ -54,7 +57,9 @@ python tools/translate.py --rom "/path/to/Pokemon Red.gb" --layout layout/red.ts
   three bytes read for each ordinary item ID below 0xc4, even when the
   current menu does not display a price. The 20-byte trainer name copies
   for Agatha and Lance also read past a terminator into the routine for
-  displaying move names.
+  displaying move names. The Petal Dance animation uses a seven-bit step
+  to move each petal horizontally. That step can run beyond its nine-entry
+  table, so the generator preserves the full range of that lookup.
 - `translation.txt` records the input fingerprint and checks performed.
 
 ## Address map
@@ -99,7 +104,9 @@ bank, PC, registers and game state.
 | [src/movement.cpp](../src/movement.cpp) | Facing direction, scripted steps, NPCs, player and boulder coordinates, warp entrances and pads |
 | [src/memory.cpp](../src/memory.cpp) | Block copies, fills, sprite clearing and screen rectangles |
 | [src/battle.cpp](../src/battle.cpp) | Parties, HP, potions, residual damage, type matchups, badges, critical hits, PP and status changes |
-| [src/damage.cpp](../src/damage.cpp) | Select attacking and defending stats, apply screens, calculate base damage and scale the result by a battle roll |
+| [src/moves.cpp](../src/moves.cpp) | Load the selected move, initialize the PP of each slot and apply PP Up bonuses |
+| [src/growth.cpp](../src/growth.cpp) | Calculate HP, the four other stats, and minimum experience for a level |
+| [src/damage.cpp](../src/damage.cpp) | Select attacking and defending stats, apply screens, calculate damage, check both types and apply a battle roll |
 | [src/inventory.cpp](../src/inventory.cpp) | Stack and capacity handling for the bag and PC, money arithmetic |
 | [src/storage.cpp](../src/storage.cpp) | Pokémon storage box selection, counts, initialization and checksums |
 | [src/math.cpp](../src/math.cpp) | Multi-byte arithmetic, counting bits, strides and battery checksum |
@@ -128,6 +135,21 @@ would have taken. The game can observe that time through its divider.
 The tests compare both paths across physical and special attacks, screens,
 Explosion, zero-power moves, extreme input values and every random roll.
 
+In [growth.cpp](../src/growth.cpp), the experience threshold uses the
+cartridge's coefficients for each growth group. Integer division occurs
+before the quadratic and linear terms are applied. The result wraps at 24
+bits, including a negative result at level one for medium slow growth.
+The stat calculation uses four packed determinant values. Their low bits
+give the HP determinant. The effort bonus uses a square root rounded up,
+capped at 255 and then divided by four. HP adds the level and ten after
+scaling, while each other stat adds five. The final limit is 999.
+
+The same-type attack bonus adds half the current damage before type
+effectiveness. Each matching row of the game's type table applies in order.
+Rounding follows each multiplication and division. Against a single type
+stored twice, one row still applies only once. The trainer AI checks
+only the first matching row when judging a move.
+
 The display is a 160 by 144 shade buffer. The desktop scales by whole
 pixels and centers the result. VRAM is unavailable to the CPU during
 pixel transfer. Reads return `0xff` and writes are ignored. The display
@@ -139,6 +161,12 @@ in transit for the tile number and flags during a bus conflict.
 See Pan Docs on the [pixel FIFO](https://gbdev.io/pandocs/pixel_fifo.html)
 and [OAM DMA](https://gbdev.io/pandocs/OAM_DMA_Transfer.html).
 
+The LCD status register and the line renderer observe different points
+in the fetch cycle. During the wave effect the game repeatedly polls
+STAT for horizontal blanking, updates the horizontal scroll register and
+checks the current line. Shifting that status read by even one instruction
+can change the picture and the divider value used by a later damage roll.
+
 The application advances by 70,224 clocks
 per host game frame at 4,194,304 clocks per second. The independent
 comparison uses clock timestamps because disabling and restarting the
@@ -148,6 +176,13 @@ A battery contains four 8 KiB banks. Some of that storage is used as
 scratch space. The translator marks completed in-game writes at
 `1c:7847` and explicit erasure at `1c:7b8e`. Only these snapshots go to the
 desktop save writer. Closing during a normal frame does not autosave.
+
+Each interactive session holds a separate operating system lock beside
+each save. The companion file stays in place as the live save is replaced.
+This keeps a solo window and a local link window from silently overwriting
+one another's progress. The lock protects cooperating instances of this
+program. Other editors or games may ignore it. Fixed-length render checks
+never acquire a write lock or persist in-game saves.
 
 The active Pokémon box is held in work RAM. The two storage banks each
 hold six 1,122-byte boxes. Changing boxes moves the live list into the old
@@ -186,8 +221,8 @@ cannot guarantee atomicity across a power loss.
 
 The runtime models the subset of Game Boy behavior this game needs.
 It has no network peer, physical cable or SGB host. Timing, sound quality
-and edge cases that
-depend on unusual hardware behavior may differ. The plain generated route
+and edge cases that depend on unusual hardware behavior may differ.
+The plain generated route
 and the handwritten route share the same video, sound and memory code.
 Their agreement alone does not establish hardware accuracy. The separate
 reference comparison is described in [Verification](verification.md).

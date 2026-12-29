@@ -35,6 +35,7 @@ struct LinkSession {
     Game& right;
     const LinkCable& wire;
     std::function<void(Byte, Byte, int)> play;
+    std::function<void(const char*)> capture = {};
 
     void check(bool passed, const char* message) {
         if (!passed)
@@ -77,6 +78,7 @@ struct LinkSession {
         pairAt(0xd35e, room, room);
         pairAt(0xd362, 3, 6);
         pairAt(0xd361, 4, 4);
+        if (capture) capture(trade ? "trade-center" : "colosseum");
         play(Right, Left, 5);
         wait(24);
         both(A, 6, trade ? 570 : 610);
@@ -102,6 +104,7 @@ struct LinkSession {
         pairAt(0xd12b, 50, 50);
         play(0, Down, 5);  // Left offers Charmander and right offers Rattata.
         wait(20);
+        if (capture) capture("trade-selection");
         both(A, 6, 65);
         both(Right, 5, 20);
         both(A, 6, 166);
@@ -151,6 +154,7 @@ struct LinkSession {
         both(B, 5, 8, 15);
         pairAt(0xd016, 20, 15);
         pairAt(0xcfe7, 15, 20);
+        if (capture) capture("battle");
         both(A, 6, 8, 90);
         wait(130);
         both(A, 6, 8, 140);
@@ -168,6 +172,7 @@ struct LinkSession {
         pairAt(0xcfe5, 165, 176);
         pairAt(0xd016, 17, 2);
         pairAt(0xcfe7, 2, 17);
+        if (capture) capture("battle-round");
         both(A, 6, 8, 34);
         wait(120);
         both(A, 5, 12, 12);

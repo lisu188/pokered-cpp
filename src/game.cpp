@@ -151,7 +151,7 @@ Byte Game::readPort(Word address) {
     case 0xff07: return Byte(0xf8 | timerControl_);
     case 0xff0f: return Byte(interrupts | 0xe0);
     case 0xff40: return display.control;
-    case 0xff41: return Byte(0x80 | stat_ | (display.ly() == display.compare ? 4 : 0) | display.mode());
+    case 0xff41: return Byte(0x80 | stat_ | (display.ly() == display.compare ? 4 : 0) | display.statusMode());
     case 0xff42: return display.scrollY;
     case 0xff43: return display.scrollX;
     case 0xff44: return display.ly();

@@ -17,7 +17,8 @@ Byte arbitrary() { return Byte(randomBytes()); }
 int tests = 0;
 
 template<class Setup>
-void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentinel) {
+void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentinel,
+             bool singleCall = false) {
     auto base = std::make_unique<Game>(translatedProgram());
     std::generate(base->ram.begin(), base->ram.end(), arbitrary);
     std::generate(base->sram.begin(), base->sram.end(), arbitrary);
@@ -40,11 +41,13 @@ void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentin
         auto& expected = *reference;
         expected.useNative = false;
         const Tick start = g.now;
-        g.runUntil(start + 300'000, stop);
-        expected.runUntil(start + 300'000, stop);
+        const auto deadline = start + (singleCall ? 1'000'000 : 300'000);
+        g.runUntil(deadline, stop);
+        expected.runUntil(deadline, stop);
         const auto& a = g.r;
         const auto& b = expected.r;
         if (g.pc != stop || expected.pc != stop || !g.nativeCalls ||
+            (singleCall && g.nativeCalls != 1) ||
             a.af() != b.af() || a.bc() != b.bc() || a.de() != b.de() || a.hl() != b.hl() ||
             a.sp != b.sp || g.bank != expected.bank || g.ram != expected.ram ||
             g.high != expected.high || g.sram != expected.sram || g.now != expected.now ||
@@ -60,6 +63,12 @@ void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentin
                 if (g.high[n] != expected.high[n])
                     error << "\n  high " << std::hex << 0xff80 + n << ' ' << int(g.high[n])
                           << " != " << int(expected.high[n]);
+            for (int n = 0; n < 0x2000; ++n)
+                if (g.ram[n] != expected.ram[n]) {
+                    error << "\n  RAM " << std::hex << 0xc000 + n << ' ' << int(g.ram[n])
+                          << " != " << int(expected.ram[n]);
+                    break;
+                }
             throw std::runtime_error(error.str());
         }
         ++tests;
@@ -69,6 +78,43 @@ void compare(Byte bank, Word address, int cases, Setup setup, Word stop = sentin
 
 int main() try {
     auto keep = [](Game&, int) {};
+    compare(15, 0x6abe, 165 * 3, [](Game& g, int n) {
+        g.write(0xffb8, g.bank);
+        g.write(0xfff3, Byte(n / 165 == 1));
+        g.write(0xd733, Byte(n / 165 == 2));
+        g.write(n < 165 ? 0xccdc : n < 330 ? 0xccdd : 0xccd9, Byte(1 + n % 165));
+    }, 0x376b);
+    compare(3, 0x7476, 165 * 5, [](Game& g, int n) {
+        g.write(0xffb8, g.bank);
+        g.r.hl(0xd173);
+        g.r.de(n % 2 ? 0xd187 : 0xcd77);
+        for (int i = 0; i < 4; ++i)
+            g.write(Word(g.r.hl() + i), i < n / 165 ? Byte((n + i * 31) % 165 + 1) : 0);
+    });
+    compare(3, 0x6642, 256 * 4 * 3, [](Game& g, int n) {
+        g.write(0xffb8, g.bank);
+        g.r.hl(0xcd73);
+        g.r.de(0xcd72);
+        g.write(0xd11e, Byte(n / 1024));
+        g.write(g.r.hl(), Byte((n / 256 % 4) * 64 + (arbitrary() & 63)));
+        g.write(g.r.de(), Byte(n));
+    });
+    constexpr Byte types[]{0, 1, 2, 3, 4, 5, 7, 8, 20, 21, 22, 23, 24, 25, 26};
+    compare(15, 0x63a5, 15 * 15 * 15 * 2, [&](Game& g, int n) {
+        g.write(0xffb8, g.bank);
+        const auto type = types[n % 15];
+        const bool enemy = n >= 15 * 15 * 15;
+        g.write(0xfff3, Byte(enemy));
+        g.write(enemy ? 0xcfcf : 0xcfd5, type);
+        const Word attacker = enemy ? 0xcfea : 0xd019;
+        const Word target = enemy ? 0xd019 : 0xcfea;
+        g.write(attacker, types[n / 15 % 15]);
+        g.write(Word(attacker + 1), (n & 2) ? type : types[n / 225 % 15]);
+        g.write(target, types[n / 15 % 15]);
+        g.write(Word(target + 1), types[n / 225 % 15]);
+        if (n % 7 == 0) g.write16(0xd0d7, 0);
+        if (n % 7 == 1) g.write16(0xd0d7, 0x0100);
+    });
     for (Word pc : {0x787b, 0x7a84, 0x7ab8, 0x7a7f, 0x7863, 0x7a4b}) {
         compare(28, pc, 24, [pc](Game& g, int n) {
             g.ramEnabled = true;
@@ -450,6 +496,28 @@ int main() try {
         g.r.hl(0xa000);
         g.r.bc(sizes[n]);
     });
+    // Force uninterrupted calls for all six growth groups, including the
+    // two unused by ordinary species. Test the original 24-bit underflow.
+    compare(22, 0x4f6a, 600, [](Game& g, int n) {
+        g.write(0xffb8, g.bank);
+        g.write(0xd0cb, Byte(n / 100));
+        g.r.d = Byte(n % 100 + 1);
+    }, sentinel, true);
+    compare(1, 0x394a, 1000, [](Game& g, int n) {
+        constexpr std::array<Word, 10> effort{0, 1, 2, 15, 16, 17, 225, 64516, 64517, 65535};
+        const auto stat = Byte(1 + n % 5);
+        const auto value = effort[(n / 5) % effort.size()];
+        g.write(0xffb8, g.bank);
+        g.r.hl(0xcfa8);
+        g.r.b = Byte((n / 50) % 2);
+        g.r.c = stat;
+        g.write(0xd127, n >= 900 ? 255 : n >= 800 ? 100 : Byte(1 + (n / 5) % 100));
+        g.write(Word(0xd0b8 + stat), n >= 950 ? 255 : arbitrary());
+        g.write(Word(g.r.hl() + 2 * stat - 1), hi(value));
+        g.write(Word(g.r.hl() + 2 * stat), lo(value));
+        g.write(0xcfb3, arbitrary());
+        g.write(0xcfb4, arbitrary());
+    }, sentinel, true);
     std::cout << tests << " native/generated routine comparisons passed.\n";
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';

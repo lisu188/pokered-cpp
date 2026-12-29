@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <fcntl.h>
 #include <fstream>
 #include <stdexcept>
 #include <system_error>
@@ -9,7 +10,13 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <io.h>
+#include <share.h>
+#include <sys/stat.h>
 #include <windows.h>
+#else
+#include <sys/file.h>
+#include <unistd.h>
 #endif
 
 namespace red {
@@ -57,6 +64,11 @@ static void replaceFile(const fs::path& from, const fs::path& to) {
 }
 
 namespace {
+fs::path lockPath(fs::path file) {
+    file += ".lock";
+    return file;
+}
+
 fs::path backupPath(fs::path file) {
     file += ".bak";
     return file;
@@ -148,15 +160,46 @@ public:
 };
 } // namespace
 
+SaveLock::SaveLock(const fs::path& path) {
+    if (path.empty()) throw std::runtime_error("Save path is empty.");
+    if (path.has_parent_path()) fs::create_directories(path.parent_path());
+    // Keep a stable companion file. The save itself is replaced by rename.
+    // Removing the lock file on close could race a new session opening it.
+    const auto file = lockPath(path);
+    const auto status = fs::symlink_status(file);
+    if (fs::exists(status) && !fs::is_regular_file(status))
+        throw std::runtime_error("The save lock path is not a regular file.");
+#ifdef _WIN32
+    if (_wsopen_s(&file_, file.c_str(), _O_RDWR | _O_CREAT | _O_BINARY | _O_NOINHERIT,
+                  _SH_DENYRW, _S_IREAD | _S_IWRITE) == 0) return;
+#else
+    file_ = ::open(file.c_str(), O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (file_ >= 0) {
+        if (::flock(file_, LOCK_EX | LOCK_NB) == 0) return;
+        ::close(file_);
+    }
+#endif
+    throw std::runtime_error("Cannot lock the save. Close other game windows using it or choose a writable save folder.");
+}
+
+SaveLock::~SaveLock() {
+#ifdef _WIN32
+    _close(file_);
+#else
+    ::close(file_);
+#endif
+}
+
 void validatePaths(const fs::path& left, const fs::path& right, const fs::path& screenshot) {
     auto overlaps = [](const fs::path& file, const fs::path& save) {
-        return samePath(file, save) || samePath(file, backupPath(save));
+        return samePath(file, save) || samePath(file, backupPath(save)) || samePath(file, lockPath(save));
     };
-    if (!right.empty() && (overlaps(right, left) || overlaps(backupPath(right), left)))
-        throw std::runtime_error("Local play requires two separate saves and separate backup paths.");
+    if (!right.empty() && (overlaps(right, left) || overlaps(backupPath(right), left) ||
+                           overlaps(lockPath(right), left)))
+        throw std::runtime_error("Local play requires separate saves, backups and lock paths.");
     if (!screenshot.empty() && (overlaps(screenshot, left) ||
         (!right.empty() && overlaps(screenshot, right))))
-        throw std::runtime_error("Choose a screenshot path separate from saves and backups.");
+        throw std::runtime_error("Choose a screenshot path separate from saves, backups and locks.");
 }
 
 void writeSave(const fs::path& path, const Save& bytes) {

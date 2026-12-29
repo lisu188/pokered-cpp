@@ -77,9 +77,9 @@ DamageResult accumulate(unsigned base, Word previous, unsigned& clocks) {
     return {adjusted, lastHigh, Word(combined + 2)};
 }
 
-void divisionStack(Game& g, Word resume, Word pointer, Word count) {
+void divisionStack(Game& g, Word resume, Word pointer, Word count, unsigned saved = 0) {
     // Words left behind by the public Divide entry and its inner call.
-    const auto sp = g.r.sp;
+    const auto sp = g.r.sp - saved;
     g.write16(Word(sp - 12), 0x38c9);
     g.write16(Word(sp - 10), pair(g.bank, Registers::Z | Registers::N));
     g.write16(Word(sp - 8), count);
@@ -98,6 +98,82 @@ void storeQuotient(Game& g, unsigned quotient, unsigned adjusted, Byte remainder
     g.write(0xff9a, divisor);
 }
 } // namespace
+
+bool typeDamage(Game& g, Word& next) {
+    auto& r = g.r;
+    if (r.sp < 0xd130 || r.sp > 0xdffe || g.read(0xffb8) != g.bank) return false;
+    const bool enemy = g.read(0xfff3) != 0;
+    const Word attacker = enemy ? 0xcfea : 0xd019;
+    const Word target = enemy ? 0xd019 : 0xcfea;
+    const auto type = g.read(enemy ? 0xcfcf : 0xcfd5);
+    const auto first = g.read(target), second = g.read(Word(target + 1));
+    const auto primary = g.read(attacker), secondary = g.read(Word(attacker + 1));
+    const bool sameType = type == primary || type == secondary;
+    unsigned clocks = (enemy ? 216 : 124) + (type == primary ? 32 : sameType ? 44 : 52);
+    auto total = pair(g.read(damage), g.read(damage + 1));
+    auto multipliers = g.read(0xd05b);
+    Byte low = secondary;
+    if (sameType) {
+        // Add half the damage before checking either defending type.
+        const Word half = total / 2;
+        total = Word(total + half);
+        low = lo(half);
+        multipliers |= 0x80;
+        clocks += 132;
+    }
+
+    // Every matching row applies separately in table order, with integer
+    // rounding after each. A repeated defending type still matches once.
+    bool missed = false;
+    Word row = 0x6474, last = 0;
+    unsigned quotient = 0;
+    Byte remainder = 0;
+    clocks += 32;
+    while (row < 0x656b) {
+        const auto from = g.read(row++);
+        if (from == 0xff) break;
+        if (from != type) {
+            row += 2;
+            clocks += 72;
+            continue;
+        }
+        const auto to = g.read(row);
+        if (to == first || to == second) {
+            last = row;
+            const Byte factor = g.read(Word(row + 1));
+            const auto product = unsigned(total) * factor;
+            quotient = product / 10;
+            remainder = Byte(product % 10);
+            total = Word(quotient);
+            missed |= !total;
+            multipliers = Byte((multipliers & 0x80) + factor);
+            clocks += (to == first ? 60 : 72) + 176 + 292 + 28 + 252 + 116 + (total ? 0 : 16);
+            clocks += arithmetic::multiplyClocks(factor) + arithmetic::divideClocks(quotient, 4);
+        } else clocks += 112;
+        row += 2;
+    }
+    clocks += 44;
+    if (row > 0x656b || !g.canBatch(clocks)) return false;
+
+    r.a = 0xff;
+    r.f = Registers::Z | Registers::N;
+    r.bc(pair(type, low));
+    r.de(pair(first, second));
+    r.hl(row);
+    g.write(0xd11e, type);
+    g.write(0xd05b, multipliers);
+    g.write(damage, hi(total));
+    g.write(damage + 1, lo(total));
+    if (missed) g.write(0xd05f, 1);
+    if (last) {
+        g.write16(Word(r.sp - 2), last);
+        g.write16(Word(r.sp - 4), r.bc());
+        divisionStack(g, 0x6433, damage, pair(4, low), 4);
+        storeQuotient(g, quotient, quotient, remainder, 10);
+    }
+    next = g.ret(clocks);
+    return true;
+}
 
 bool attackStats(Game& g, Word& next) {
     auto& r = g.r;

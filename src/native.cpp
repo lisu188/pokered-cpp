@@ -18,6 +18,7 @@ bool Game::nativeRoutine(Word& next) {
     case 0x3442: case 0x350c: return routines::scriptedSteps(*this, next);
     case 0x366b: return routines::divideBytes(*this, next);
     case 0x36e0: return routines::fillMemory(*this, next);
+    case 0x394a: return routines::calculateStat(*this, next);
     case 0x3a7d: case 0x3a87: return routines::addStrides(*this, next);
     case 0x3df9: return routines::healthColor(*this, next);
     case 0x4000:
@@ -32,17 +33,22 @@ bool Game::nativeRoutine(Word& next) {
     case 0x4df1: return bank == 6 && routines::playTime(*this, next);
     case 0x4e04: return bank == 3 && routines::addItem(*this, next);
     case 0x4e36: return bank == 6 && routines::inputCountdown(*this, next);
+    case 0x4f6a: return bank == 22 && routines::experienceThreshold(*this, next);
     case 0x5dcf: case 0x5e75: return bank == 15 && routines::attackStats(*this, next);
     case 0x5f65: return bank == 15 && routines::calculateDamage(*this, next);
     case 0x6038: return bank == 15 && routines::criticalThreshold(*this, next);
     case 0x6080: return bank == 15 && routines::resolveCritical(*this, next);
     case 0x6373: return bank == 15 && routines::refundPP(*this, next);
+    case 0x63a5: return bank == 15 && routines::typeDamage(*this, next);
     case 0x6449: return bank == 15 && routines::typeEffectiveness(*this, next);
     case 0x6687: case 0x669f: return bank == 15 && routines::randomizeDamage(*this, next);
+    case 0x6642: return bank == 3 && routines::bonusPP(*this, next);
     case 0x66da: return bank == 14 && routines::trainerPotion(*this, next);
     case 0x66fd: return bank == 20 && routines::lookAhead(*this, next);
+    case 0x6abe: return bank == 15 && routines::currentMove(*this, next);
     case 0x6d27: case 0x6d64: return bank == 15 && routines::statusPenalty(*this, next);
     case 0x6e19: return bank == 15 && routines::badgeBoosts(*this, next);
+    case 0x7476: return bank == 3 && routines::initialPP(*this, next);
     case 0x7669: return bank == 3 && routines::flags(*this, next);
     case 0x7820: case 0x7839: return bank == 3 && routines::adjustAmount(*this, next);
     case 0x7856: case 0x7858: return bank == 28 && routines::checksum(*this, next);

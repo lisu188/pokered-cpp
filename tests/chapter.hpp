@@ -70,14 +70,21 @@ public:
     Game game{translatedProgram()};
     unsigned markers = 0, checks = 0;
 
-    void run(const fs::path& path) {
+    void run(const fs::path& path, std::string_view through = {}) {
+        bool done = false;
         game.runUntil(due_);
         game.audio.advance(game.now);
         recording(path.string(), [&](int n, const std::string& key) {
+            if (done) return;
             const auto it = input.find(key);
             if (it == input.end()) throw std::runtime_error("Unknown button " + key);
             while (n--) sample(it->second);
-        }, [&](const auto& label, auto& row) { mark(label, row); });
+        }, [&](const auto& label, auto& row) {
+            if (done) return;
+            mark(label, row);
+            done = through == label;
+        });
+        if (!through.empty() && !done) throw std::runtime_error("Checkpoint not reached");
         if (!game.frames || !checks) throw std::runtime_error("No input or no checkpoint assertions");
     }
 };

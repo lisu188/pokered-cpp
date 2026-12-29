@@ -68,8 +68,10 @@ def main():
         capture.unlink()
         for invalid in [command + ["--link-save", str(save)],
                         command + ["--link-save", str(save) + ".bak"],
+                        command + ["--link-save", str(save) + ".lock"],
                         command[:-1] + [str(save)],
                         dual + ["--screenshot", str(second) + ".bak"],
+                        dual + ["--screenshot", str(second) + ".lock"],
                         [str(app), "--hidden", "--link-save"],
                         [str(app), "--scale", "0", "--hidden"]]:
             failed = subprocess.run(invalid, cwd=work, env=env, timeout=120)

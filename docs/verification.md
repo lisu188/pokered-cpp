@@ -10,7 +10,7 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 
 | Test | What it checks |
 | --- | --- |
-| `core` | Register arithmetic, memory and timer behavior, display, audio, serial transfer in both directions, save validation and paired replacement |
+| `core` | Register arithmetic, memory and timer behavior, display, audio, serial transfer in both directions, save validation, lock release and paired replacement |
 | `translator` | Decoder coverage, branches, invalid inputs, overlapping data reads, source links, layout and recording format |
 | `routine_equivalence` | Named C++ routines against generated code with the same initial state and return address |
 | `maps` | Load every active map, compare headers, connections, warps, signs, objects, map blocks and the visible tilemap copied to VRAM. Check entrance lookup at all 813 warp records |
@@ -18,19 +18,50 @@ Run `ctest --test-dir build -C Release --output-on-failure` after building.
 | `storage` | Move synthetic records through all 12 boxes, check menu counts, bank and individual checksums, save and reload, reject damaged data and erase an in-memory battery |
 | `gameplay` | A fixed-clock input replay, audio activity, first battle, save, and Continue from the committed save |
 | `campaign_opening` | First chapter of the C++ campaign, including state assertions and a valid save |
+| `moves` | Check all 165 move records, maximum PP and first-turn behavior for both sides in separate battle snapshots |
+| `starters` | Play each starter choice through the first rival battle, save, reload and verify the full party record on both C++ paths |
 | `cable` | Check in with two players, trade and reload both parties. In a separate session, complete a Colosseum battle and confirm both results and restored parties |
 | `desktop` | Read back solo and dual SDL3 renders with dummy video and audio. Check integer scaling, conflicting paths and invalid-save protection |
 | `controller` | Use an SDL3 virtual gamepad to play the opening, save, start a new desktop session, Continue and unplug. Check the stick, pause, palette, mute and quit controls |
-| `cable_desktop` | Trade with two SDL3 virtual controllers, inspect both displays and backups, reload both saves from disk and disconnect one pad |
+| `cable_desktop` | Trade and battle with two SDL3 virtual controllers, inspect both displays and backups, reload the traded parties and disconnect one pad |
 
 The first two require only the checkout. The remaining tests need the
 supported cartridge at build time. The last three tests also need SDL3.
+
+The routine comparisons check the experience formula at each level from
+1 to 100 for all six coefficient records. They also cover all five stats
+with and without training, square-root boundaries, carries and the stat cap.
+These cases require the entire routine to complete in one native call.
 
 To inspect the fixed-clock route, run the replay executable with
 `tests/opening.txt`. Add `--exact` for the generated-only path. Add
 `--trace build/private_` to save a timing CSV and labeled grayscale frames
 locally. Replay executables are in `build/Release/` for a multi-configuration
 Release build and `build/` for Ninja or Makefiles.
+
+## Private screenshots
+
+The SDL3 tests accept `--capture` and a new directory name. They read the
+renderer before presentation at selected checkpoints. The commands below
+use virtual controllers, dummy video and audio, and software rendering.
+Each run uses its own temporary saves. Keep the results local.
+
+```sh
+export SDL_VIDEO_DRIVER=dummy SDL_AUDIO_DRIVER=dummy SDL_RENDER_DRIVER=software
+./build/red_controller tests/opening.txt --capture build/solo
+./build/red_link_desktop tests --capture build/link
+```
+
+For a Visual Studio Release build, use CMake to set these variables for
+each test process from PowerShell.
+
+```powershell
+$drivers = 'SDL_VIDEO_DRIVER=dummy', 'SDL_AUDIO_DRIVER=dummy', 'SDL_RENDER_DRIVER=software'
+cmake -E env @drivers .\build\Release\red_controller.exe tests/opening.txt --capture build/solo
+cmake -E env @drivers .\build\Release\red_link_desktop.exe tests --capture build/link
+```
+
+Builds with SDL 3.4 or newer write PNG files. Earlier builds write BMP.
 
 ## C++ campaign
 
@@ -59,6 +90,39 @@ the LCD on or off. This matters because a small delay can change an
 encounter. The independent test below additionally checks the screen,
 tilemap and player data at the reference clock for every sample.
 
+## Starter choices and battle moves
+
+[Squirtle](../tests/squirtle.txt) and [Bulbasaur](../tests/bulbasaur.txt)
+are alternative openings from empty batteries. They do not form part of
+the 25-chapter campaign. The `starters` test also plays the regular
+Charmander route. Each starter reaches level six and retains its full
+44-byte party record on Continue.
+
+The `moves` test checks maximum PP for four PP Up counts and five
+locations. It then clones the first player and enemy turns of a real
+battle. For each of the 165 moves, it sets the selected slot, active and
+party move IDs, and current PP in a fresh copy. The test checks the six
+move fields after selection and compares both C++ implementations at
+return, including registers, clocks, RAM, video memory and the screen.
+These are synthetic choices. A starter cannot learn all these moves.
+A choice that charges, misses or has no effect is a valid first turn.
+
+The optional `reference_moves` test repeats those choices on the locally
+supplied cartridge in PyBoy and compares each turn with C++. It uses
+the recorded opening's clock schedule. The checks cover entry and return
+clocks and CRCs of the screen, tilemap, battle state and party at every
+sample. No snapshot or recording of the output is distributed. Configure
+with `-DRED_REFERENCE_TESTS=ON` to build this additional runner.
+Run the test with
+
+```sh
+ctest --test-dir build -C Release -R '^reference_moves$' --output-on-failure
+```
+
+This comparison caught three wave effects that depend on the exact
+horizontal blanking phase, including a different Psywave damage roll.
+It also caught the out-of-table movement of sprites in Petal Dance.
+
 ## Cable Club
 
 The cable route starts with the first two chapters and a separate
@@ -76,14 +140,15 @@ Run the two paths directly with
 
 The SDL3 test also uses independent save files in a temporary directory.
 It verifies the keyboard mappings, controller exchange, audio selection,
-both screen buffers, pre-trade backups and a fresh desktop
-session reading the resulting saves. The independent single-player
+both screen buffers, pre-trade backups and a fresh desktop session reading
+the resulting saves. A second pair plays the battle with separate files.
+The independent single-player
 comparison below does not test the cable protocol.
 
 ## Independent comparison
 
-Install PyBoy **2.9.1** in a separate Python environment. Only this test
-needs it. Point `Python3_EXECUTABLE` at that environment when enabling
+Install PyBoy **2.9.1** in a separate Python environment for the optional
+reference tests. Point `Python3_EXECUTABLE` at that environment when enabling
 `-DRED_REFERENCE_TESTS=ON`, or run the comparison directly.
 
 ```sh
@@ -148,6 +213,6 @@ followed by a repeat count and release duration. A line starting with
 `@` gives a checkpoint label and optional hexadecimal WRAM addresses with
 expected values.
 
-These tests cover one path through the campaign. Other choices and
+The campaign test covers one route through the story. Other choices and
 timings can produce different encounters. The tests do not compare audio
 waveforms or verify physical controllers and speakers.

@@ -87,11 +87,15 @@ To use an existing compatible save, make a separate copy and pass
 `--save "path/to/copy.sav"`. The app checks the 32 KiB length, name terminator
 and main checksum before accepting a file. An in-game save stages and checks
 the new file before replacing the old one. The previous valid save is kept
-as `.sav.bak`. Do not run two instances against the same save file.
+as `.sav.bak`. An interactive window holds a lock for each save it uses.
+Close the solo game before opening local two-player mode with the same
+save. An empty `.sav.lock` file may remain after exit. The operating system
+releases the lock when the process ends. Leave this file in place.
 
 Startup options include `--scale 1` through `--scale 12`, `--fullscreen`
 and `--mute`. A bounded render check with no controller input is available
-with `--hidden --frames 800 --scale 3 --screenshot frame.bmp`.
+with `--hidden --frames 800 --scale 3 --screenshot frame.bmp`. A build
+with SDL 3.4 or newer also accepts a `.png` filename.
 
 ## Local two-player mode
 
@@ -133,6 +137,12 @@ To play the recorded single-player campaign headlessly, run
 This C++ test starts with an empty save and uses in-game button presses
 through all eight Gyms, the League, credits and a postgame capture.
 It keeps saves in memory. Add `--through first-gym` for a shorter check.
+
+For shorter gameplay checks, `red_starters tests` plays all three starter
+choices through the first battle and reopens each save. The command
+`red_moves tests/opening.txt` checks all 165 moves for both sides in
+separate copies of the first battle. These tools run locally and leave
+the desktop saves alone.
 
 - [Translation and runtime](docs/architecture.md) covers the address map,
   generated sources, handwritten game logic and timing.

@@ -1,0 +1,69 @@
+# Pick Squirtle at the lab, defeat the rival and save in Pallet Town.
+wait 60
+wait 365
+wait 125
+a 6 19 6
+a 6 9 6
+a 6 42 6
+wait 120
+b 6 100 6
+down 5
+wait 14
+a 6
+wait 8
+b 6 64 6
+down 5
+wait 14
+a 6
+wait 8
+b 6 85 6
+wait 150
+right 20
+wait 18
+up 86
+wait 20
+right 80
+wait 140
+down 74
+wait 24
+left 74
+wait 24
+down 60
+wait 150
+right 74
+wait 24
+up 106
+wait 160
+b 6 245 6
+@ lab d35e=40 d362=5 d361=3 d163=0
+down 10
+wait 20
+right 26
+wait 20
+up 5
+wait 24
+a 4 22 6
+@ select d0b5=177
+a 4 28 6
+b 6 140 6
+@ party d163=1 d164=177 d16d=19 d18c=5
+left 26
+wait 24
+down 112
+wait 80
+b 6 140 6
+@ fight d057=2 d717=177 d715=153 cfe5=153 d016=19 cfe7=20
+a 6 400 6
+wait 60
+@ win d057=0 cf0b=0 cfe7=0 d18c=6 d16d=21
+down 99
+wait 144
+@ outside d35e=0 d362=12 d361=12
+start 6
+wait 44
+down 5 3 15
+a 6
+wait 140
+a 6 36 6
+wait 120
+@ saved d35e=0 d163=1 d164=177 d16d=21 d18c=6 d088=2 d356=0

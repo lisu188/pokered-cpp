@@ -5,6 +5,17 @@
 #include <filesystem>
 
 namespace red {
+// Hold one of these per interactive save. The handle owns the lock, so
+// closing the game (even after a crash) does not leave a stale owner.
+class SaveLock {
+    int file_ = -1;
+public:
+    explicit SaveLock(const std::filesystem::path& path);
+    SaveLock(const SaveLock&) = delete;
+    SaveLock& operator=(const SaveLock&) = delete;
+    ~SaveLock();
+};
+
 bool hasName(const Save& ram);
 Byte mainChecksum(const Save& ram);
 bool validSave(const Save& ram);

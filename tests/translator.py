@@ -1,11 +1,13 @@
 """Tests built from synthetic byte sequences. Safe to run without game files."""
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from app_icon import COLORS, SIZES, decode_sprite, windows_icon
 from sm83 import decode, size
 from translate import (bank_source, destinations, direct_target, lift, offset,
                        preserve_data_reads, read_layout, source_bytes, source_index)
@@ -14,6 +16,28 @@ from memory_names import MemoryNames, read_memory
 
 
 class TranslationTest(unittest.TestCase):
+    def test_icon_conversion(self):
+        with self.assertRaises(ValueError):
+            decode_sprite(bytes(63))
+        sprite = bytearray(64)
+        sprite[0], sprite[17] = 128, 1
+        sprite[32 + 14] = sprite[32 + 15] = 128
+        pixels = decode_sprite(sprite)
+        self.assertEqual(len(pixels), 256)
+        self.assertEqual([pixels[i] for i in (0, 15, 240, 255)], [COLORS[i] for i in (1, 2, 3, 0)])
+        data = windows_icon(pixels)
+        self.assertEqual(struct.unpack_from("<HHH", data), (0, 1, len(SIZES)))
+        end = 6 + 16 * len(SIZES)
+        for i, size in enumerate(SIZES):
+            w, h, _, _, planes, bits, length, start = struct.unpack_from("<BBBBHHII", data, 6 + 16 * i)
+            self.assertEqual((w or 256, h or 256, planes, bits), (size, size, 1, 32))
+            self.assertEqual(start, end)
+            self.assertEqual(struct.unpack_from("<ii", data, start + 4), (size, 2 * size))
+            self.assertEqual(struct.unpack_from("<I", data, start + 40)[0], COLORS[3])
+            self.assertEqual(data[start + 40 + size * size * 4] & 128, 0)
+            end += length
+        self.assertEqual(len(data), end)
+
     def test_instruction_space(self):
         unused = {0xd3, 0xdb, 0xdd, 0xe3, 0xe4, 0xeb, 0xec, 0xed, 0xf4, 0xfc, 0xfd}
         for op in range(256):
@@ -62,6 +86,8 @@ class TranslationTest(unittest.TestCase):
         coords = offset(0x18, 0x455e)
         masks = offset(1, 0x4d85)
         source[masks:masks + 256] = bytes(range(256))
+        drift = offset(0x1e, 0x5d0d)
+        source[drift:drift + 128] = bytes(range(128))
         source[coords:coords + 8] = bytes([1, 2, 3, 0xff, 5, 6, 0xff, 7])
         data = bytearray(len(source))
         preserve_data_reads(source, data)
@@ -73,6 +99,8 @@ class TranslationTest(unittest.TestCase):
         self.assertEqual(data[coords + 7], 0)
         self.assertEqual(data[masks:masks + 256], source[masks:masks + 256])
         self.assertEqual(data[masks + 256], 0)
+        self.assertEqual(data[drift:drift + 128], source[drift:drift + 128])
+        self.assertEqual(data[drift + 128], 0)
         name = offset(0x0e, 0x5b81)
         self.assertEqual(data[name:name + 20], source[name:name + 20])
         self.assertEqual(data[name + 20], 0)
@@ -140,7 +168,7 @@ class TranslationTest(unittest.TestCase):
 class CampaignTests(unittest.TestCase):
     def test_recordings(self):
         self.assertEqual(len(set(CAMPAIGN)), len(CAMPAIGN))
-        for name in (*CAMPAIGN, "link-desk"):
+        for name in (*CAMPAIGN, "link-desk", "squirtle", "bulbasaur"):
             with self.subTest(recording=name):
                 checkpoints = {}
                 frames = sum(1 for _ in recording(TESTS / (name + ".txt"), checkpoints))

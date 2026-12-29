@@ -8,6 +8,7 @@ import re
 import sys
 from collections import defaultdict
 
+import app_icon
 from sm83 import decode, size, word
 from memory_names import MemoryNames, read_memory
 from validate_flow import validate_flow
@@ -204,7 +205,7 @@ def data_source(data):
 
 
 def write_if_changed(path, content):
-    encoded = content.encode()
+    encoded = content if isinstance(content, bytes) else content.encode()
     if not path.exists() or path.read_bytes() != encoded:
         path.write_bytes(encoded)
 
@@ -232,6 +233,12 @@ def preserve_data_reads(source, data):
     # Preserve both bytes at every possible even offset, including 0xfe.
     base = offset(1, 0x4d85)
     data[base:base + 256] = source[base:base + 256]
+
+    # FallingObjects_UpdateOAMEntry uses a seven-bit step for horizontal
+    # drift. Petal Dance can start past the nine normal entries, where
+    # the lookup reads bytes from the adjacent update routines.
+    drift = offset(0x1e, 0x5d0d)
+    data[drift:drift + 128] = source[drift:drift + 128]
 
     # The rival's second-floor event has a nonstandard marker. CheckCoords
     # consumes Y/X pairs until it sees 0xff in a Y slot. On a miss this
@@ -288,6 +295,11 @@ def generate(rom, layout_path, directory):
     symbols = destinations(parts)
     index = []
     memory = MemoryNames(read_memory(layout_path.with_name("memory.tsv")))
+    # Turn the supplied overworld item sprite into the window icon.
+    item = offset(4, 0x5140)
+    pixels = app_icon.decode_sprite(source[item:item + 64])
+    write_if_changed(directory / "app_icon.hpp", app_icon.header(pixels))
+    write_if_changed(directory / "pokered.ico", app_icon.windows_icon(pixels))
     write_if_changed(directory / "memory.hpp", memory.header())
     for bank in range(65):
         cpp = bank_source(bank, parts[bank], symbols, index, memory)

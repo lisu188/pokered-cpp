@@ -27,8 +27,17 @@ public:
         if (dot_ < 80) return 2;
         return dot_ < drawEnd_ ? 3 : 0;
     }
-    // The CPU's bus access is sampled four dots before the instruction
-    // retires. STAT mode reads reflect the current dot instead.
+    // The generated load reads STAT at retirement. The status signal
+    // observed by the load still refers to the preceding bus cycle.
+    // On a visible line the OAM phase is reported after line advance.
+    int statusMode() const {
+        if (!enabled()) return 0;
+        if (line_ >= height) return 1;
+        if (dot_ < 8 && !startup_) return line_ == 0 ? 1 : 0;
+        if (dot_ < 84) return 2;
+        return dot_ < drawEnd_ + 4 ? 3 : 0;
+    }
+    // VRAM bus accesses are sampled four dots before retirement.
     bool vramAllowed() const {
         return !enabled() || line_ >= height || dot_ < 84 || dot_ >= drawEnd_ + 4;
     }

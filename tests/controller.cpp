@@ -2,6 +2,7 @@
 #include "../src/desktop.hpp"
 #include <SDL3/SDL_main.h>
 #include "recording.hpp"
+#include "captures.hpp"
 
 #include <chrono>
 #include <map>
@@ -60,7 +61,7 @@ struct ControllerTest {
         SDL_UpdateJoysticks();
     }
 
-    void run(const std::string& path) {
+    void run(const std::string& path, const Captures& captures) {
         SDL_VirtualJoystickDesc desc;
         SDL_INIT_INTERFACE(&desc);
         desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
@@ -70,12 +71,19 @@ struct ControllerTest {
         which = SDL_AttachVirtualJoystick(&desc);
         require(which != 0, "Attach virtual controller");
         options.hidden = true;
-        options.scale = 1;
+        options.scale = captures.enabled() ? 4 : 1;
         const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
         const fs::path directory = "controller-" + std::to_string(nonce);
         require(fs::create_directory(directory), "Create isolated save directory");
         options.save = directory / "Red.sav";
         launch();
+        bool busy = false;
+        try {
+            SaveLock competing(options.save);
+        } catch (const std::runtime_error&) {
+            busy = true;
+        }
+        require(busy && !fs::exists(options.save), "Lock save before starting play");
 
         hotkey(SDL_SCANCODE_P);
         require(app->step() && app->paused_ && !app->game_.frames, "Pause");
@@ -96,7 +104,15 @@ struct ControllerTest {
         for (auto key : {"up", "down", "left", "right", "a", "b", "start", "select"})
             input(0, key);
 
-        recording(path, [&](int n, const auto& key) { input(n, key); }, [](const auto&, auto&) {});
+        const auto mark = [&](const std::string& label, auto&) {
+            if (!captures.enabled()) return;
+            for (const auto* name : {"title", "bedroom", "pallet", "lab", "charmander", "fight", "saved"}) {
+                if (label != name) continue;
+                const auto target = captures.file(name);
+                app->render(&target);
+            }
+        };
+        recording(path, [&](int n, const auto& key) { input(n, key); }, mark);
         require(app->saved_ && app->game_.completedSave == readSave(options.save), "Desktop save");
         const auto before = app->game_.state();
         require(before.level == 6 && before.map == 0, "Rival battle");
@@ -123,6 +139,7 @@ struct ControllerTest {
         std::cout << "Continue and hot unplug passed " << app->game_.describe() << '\n';
         app.reset();
         fs::remove(options.save);
+        fs::remove(directory / "Red.sav.lock");
         fs::remove(directory);
     }
 };
@@ -133,8 +150,8 @@ int main(int argc, char** argv) try {
     SDL_SetMainReady();
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     require(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD), "Initialize SDL3");
-    if (argc != 2) throw std::runtime_error("Expected opening recording");
-    ControllerTest{}.run(argv[1]);
+    const Captures captures(argc, argv);
+    ControllerTest{}.run(argv[1], captures);
     SDL_Quit();
     return 0;
 } catch (const std::exception& e) {

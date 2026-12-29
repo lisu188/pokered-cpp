@@ -3,6 +3,7 @@
 #include <SDL3/SDL_main.h>
 
 #include "link_session.hpp"
+#include "captures.hpp"
 
 #include <chrono>
 
@@ -92,14 +93,14 @@ struct LinkTest {
         require(a && b && a != b, "Controller identity");
     }
 
-    void run(const fs::path& tests) {
+    void run(const fs::path& tests, const Captures& captures) {
         keyMap();
         const auto battery = test::deskSave(tests, false);
         const auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
         const fs::path directory = "link-test-" + std::to_string(nonce);
         require(fs::create_directory(directory), "Create isolated save directory");
         Options options;
-        options.scale = 1;
+        options.scale = captures.enabled() ? 3 : 1;
         options.linked = options.hidden = true;
         options.save = directory / "Red.sav";
         const auto right = directory / "Red-2.sav";
@@ -116,11 +117,16 @@ struct LinkTest {
                 SDL_GetGamepadID(app->otherPad_.get()) == first, "Swap controllers");
         hotkey(SDL_SCANCODE_F4);
 
-        {
-            test::LinkSession session{app->game_, *app->other_, app->cable_,
-                [&](Byte l, Byte r, int frames) { play(l, r, frames); }};
-            session.trade();
-        }
+        auto session = [&] {
+            return test::LinkSession{app->game_, *app->other_, app->cable_,
+                [&](Byte l, Byte r, int frames) { play(l, r, frames); },
+                [&](const char* name) {
+                    if (!captures.enabled()) return;
+                    const auto target = captures.file(name);
+                    app->render(&target);
+                }};
+        };
+        session().trade();
         require(app->saved_ == 2 && app->otherSaved_ == 2, "Two committed saves");
         require(readSave(options.save) == app->game_.completedSave &&
                 readSave(right) == app->other_->completedSave, "Committed trade on disk");
@@ -137,6 +143,20 @@ struct LinkTest {
         play(0, 0, 120);
         require(app->game_.read(0xd164) == 165 && app->other_->read(0xd165) == 176,
                 "Reopening traded saves from disk");
+        app.reset();
+
+        // A separate pair enters the Colosseum. Only the check-in should
+        // reach disk, even after fainting, switching and leaving the room.
+        auto arena = options;
+        arena.save = directory / "Battle.sav";
+        const auto opponent = directory / "Battle-2.sav";
+        writeSave(arena.save, battery);
+        writeSave(opponent, battery);
+        launch(arena);
+        session().battle();
+        require(app->saved_ == 1 && app->otherSaved_ == 1, "Battle save generation");
+        require(readSave(arena.save) == app->game_.completedSave &&
+                readSave(opponent) == app->other_->completedSave, "Battle check-in saves");
         require(SDL_DetachVirtualJoystick(second), "Unplug second controller");
         app->events();
         require(app->pad_ && SDL_GetGamepadID(app->pad_.get()) == first, "First controller remains");
@@ -146,8 +166,14 @@ struct LinkTest {
         fs::remove(right);
         fs::remove(directory / "Red.sav.bak");
         fs::remove(directory / "Red-2.sav.bak");
+        fs::remove(arena.save);
+        fs::remove(opponent);
+        fs::remove(directory / "Battle.sav.bak");
+        fs::remove(directory / "Battle-2.sav.bak");
+        for (auto name : {"Red.sav.lock", "Red-2.sav.lock", "Battle.sav.lock", "Battle-2.sav.lock"})
+            fs::remove(directory / name);
         fs::remove(directory);
-        std::cout << "Dual SDL3 display, virtual controllers, trade backups and reload passed.\n";
+        std::cout << "Dual SDL3 display, virtual controllers, trade, reload and battle passed.\n";
     }
 };
 } // namespace red::desktop
@@ -157,8 +183,8 @@ int main(int argc, char** argv) try {
     SDL_SetMainReady();
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     require(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD), "Initialize SDL3");
-    if (argc != 2) throw std::runtime_error("Expected tests directory");
-    LinkTest{}.run(argv[1]);
+    const Captures captures(argc, argv);
+    LinkTest{}.run(argv[1], captures);
     SDL_Quit();
     return 0;
 } catch (const std::exception& e) {

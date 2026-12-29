@@ -102,6 +102,21 @@ void graphics() {
 }
 
 void raster() {
+    Display status;
+    status.advance(dotsPerLine + 4);
+    require(status.statusMode() == 0, "STAT still reports preceding HBlank");
+    status.advance(4);
+    require(status.statusMode() == 2, "STAT reaches object search");
+    status.scrollX = 2;
+    status.advance(72);
+    require(status.statusMode() == 2, "STAT load at the transfer boundary");
+    status.advance(4);
+    require(status.statusMode() == 3, "STAT reaches transfer");
+    status.advance(172);
+    require(status.statusMode() == 3, "STAT includes fine scrolling");
+    status.advance(4);
+    require(status.statusMode() == 0, "STAT reaches HBlank after fine scroll");
+
     Display flash;
     flash.background = 0;
     flash.advance(260);
@@ -312,6 +327,20 @@ void saves() {
     const auto path = dir / "test.sav";
     Save initial = readSave(path);
     require(erased(initial) && !fs::exists(path), "blank save");
+    const auto lock = dir / "test.sav.lock";
+    {
+        SaveLock owned(path);
+        mustFail([&] { SaveLock duplicate(dir / "." / "test.sav"); }, "second writer accepted");
+        require(!fs::exists(path), "lock created a live save");
+    }
+    {
+        SaveLock reopened(path);
+        require(fs::file_size(lock) == 0, "lock contains data");
+    }
+    mustFail([&] { validatePaths(path, lock, {}); }, "second save overlaps a lock");
+    mustFail([&] { validatePaths(lock, path, {}); }, "first save overlaps a lock");
+    mustFail([&] { validatePaths(path, {}, lock); }, "capture overlaps a lock");
+    fs::remove(lock);
     initial[0x2599] = 0x50;
     initial[0x3523] = mainChecksum(initial);
     writeSave(path, initial);

@@ -366,7 +366,6 @@ bool badgeBoosts(Game& g, Word& next) {
 
 bool opponentParty(Game& g, Word& next) {
     constexpr Word countAddress = 0xd89c, firstHP = 0xd8a5;
-    constexpr int partyStride = 44;
     const auto count = g.read(countAddress);
     const unsigned clocks = 64 + 56 * count;
     if (!count || count > 6 || !g.canBatch(clocks)) return false;

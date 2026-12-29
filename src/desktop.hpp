@@ -1,5 +1,6 @@
 #pragma once
 
+#include "app_icon.hpp"
 #include "red/game.hpp"
 #include "red/link.hpp"
 #include "red/save.hpp"
@@ -12,6 +13,7 @@
 #include <filesystem>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -153,6 +155,7 @@ class Desktop {
     std::unique_ptr<Game> other_;
     LinkCable cable_;
     Options options_;
+    std::optional<SaveLock> saveLock_, otherLock_;
     Window window_{nullptr, SDL_DestroyWindow};
     Renderer renderer_{nullptr, SDL_DestroyRenderer};
     Texture texture_{nullptr, SDL_DestroyTexture};
@@ -269,7 +272,7 @@ class Desktop {
         if (fast != fast_) { fast_ = fast; resetClock(); }
     }
 
-    void render() {
+    void render(const fs::path* capture = nullptr) {
         const auto& colors = palettes[palette_];
         auto copy = [&](const Game& game, int x) {
             for (int y = 0; y < height; ++y) {
@@ -283,15 +286,25 @@ class Desktop {
         require(SDL_UpdateTexture(texture_.get(), nullptr, pixels_.data(), screenWidth_ * 4), "Update texture");
         require(SDL_RenderClear(renderer_.get()), "Clear");
         require(SDL_RenderTexture(renderer_.get(), texture_.get(), nullptr, nullptr), "Draw");
-        if (options_.frames && game_.frames == Tick(options_.frames) && !options_.screenshot.empty()) {
+        if (capture) {
             Surface image(SDL_RenderReadPixels(renderer_.get(), nullptr), SDL_DestroySurface);
             require(bool(image), "Read back frame");
-            require(SDL_SaveBMP(image.get(), utf8(options_.screenshot).c_str()), "Save screenshot");
+            const auto path = utf8(*capture);
+            if (capture->extension() == ".png") {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
+                require(SDL_SavePNG(image.get(), path.c_str()), "Save PNG");
+#else
+                throw std::runtime_error("PNG capture needs SDL 3.4 or newer. Use a .bmp file.");
+#endif
+            } else {
+                require(SDL_SaveBMP(image.get(), path.c_str()), "Save BMP");
+            }
         }
         require(SDL_RenderPresent(renderer_.get()), "Present");
     }
 
     void persist() {
+        if (options_.frames) return; // A bounded render check is read-only.
         const bool changed = game_.saveGeneration != saved_;
         const bool otherChanged = other_ && other_->saveGeneration != otherSaved_;
         if (!changed && !otherChanged) return;
@@ -343,6 +356,10 @@ public:
             screenWidth_ = 2 * width;
         }
         validatePaths(options_.save, options_.otherSave, options_.screenshot);
+        if (!options_.frames) {
+            saveLock_.emplace(options_.save);
+            if (other_) otherLock_.emplace(options_.otherSave);
+        }
         game_.sram = readSave(options_.save);
         if (other_) other_->sram = readSave(options_.otherSave);
         pixels_.resize(screenWidth_ * height);
@@ -350,6 +367,10 @@ public:
                            (options_.hidden ? SDL_WINDOW_HIDDEN : 0);
         window_.reset(SDL_CreateWindow(title, screenWidth_ * options_.scale, height * options_.scale, flags));
         require(bool(window_), "Create window");
+        auto icon = translated::icon;
+        Surface image(SDL_CreateSurfaceFrom(16, 16, SDL_PIXELFORMAT_ARGB8888, icon.data(), 16 * 4),
+                      SDL_DestroySurface);
+        if (image) SDL_SetWindowIcon(window_.get(), image.get());
         SDL_SetWindowMinimumSize(window_.get(), screenWidth_, height);
         if (options_.fullscreen) require(SDL_SetWindowFullscreen(window_.get(), true), "Full screen");
         renderer_.reset(SDL_CreateRenderer(window_.get(), nullptr));
@@ -371,7 +392,9 @@ public:
         events();
         if (!running_) return false;
         if (!paused_ && focus_) simulate();
-        render();
+        const bool capture = options_.frames && game_.frames == Tick(options_.frames) &&
+                             !options_.screenshot.empty();
+        render(capture ? &options_.screenshot : nullptr);
         return true;
     }
 

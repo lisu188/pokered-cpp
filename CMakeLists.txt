@@ -2,9 +2,6 @@ cmake_minimum_required(VERSION 3.24)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     message(FATAL_ERROR "Use a separate build directory, e.g. cmake -S . -B build. Generated game files are private.")
 endif()
-if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
-    message(FATAL_ERROR "Use a separate build directory, e.g. cmake -S . -B build. Generated game files are private.")
-endif()
 project(pokered_cpp VERSION 0.1.0 LANGUAGES CXX)
 include(CTest)
 find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
@@ -21,7 +18,7 @@ option(RED_REFERENCE_TESTS "Compare with an independently installed PyBoy 2.9.1"
 add_library(red_core STATIC
     src/game.cpp src/display.cpp src/audio.cpp src/save.cpp src/native.cpp
     src/overworld.cpp src/battle.cpp src/damage.cpp src/inventory.cpp src/math.cpp
-    src/memory.cpp src/movement.cpp src/storage.cpp src/link.cpp)
+    src/memory.cpp src/movement.cpp src/storage.cpp src/link.cpp src/moves.cpp src/growth.cpp)
 target_include_directories(red_core PUBLIC include)
 if(MSVC)
     target_compile_options(red_core PRIVATE /W4 /permissive- /utf-8)
@@ -61,16 +58,18 @@ set(LAYOUT "${CMAKE_CURRENT_SOURCE_DIR}/layout/red.tsv")
 add_custom_command(OUTPUT "${PRIVATE_DIR}/done.stamp"
     BYPRODUCTS ${TRANSLATION} "${PRIVATE_DIR}/translation.txt" "${PRIVATE_DIR}/INDEX.md"
                "${PRIVATE_DIR}/memory.hpp" "${PRIVATE_DIR}/MEMORY.md"
+               "${PRIVATE_DIR}/app_icon.hpp" "${PRIVATE_DIR}/pokered.ico"
     COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/tools/translate.py"
             --rom "${RED_ROM}" --layout "${LAYOUT}" --out "${PRIVATE_DIR}"
     COMMAND "${CMAKE_COMMAND}" -E touch "${PRIVATE_DIR}/done.stamp"
-    DEPENDS tools/translate.py tools/sm83.py tools/validate_flow.py tools/memory_names.py
+    DEPENDS tools/translate.py tools/app_icon.py tools/sm83.py tools/validate_flow.py tools/memory_names.py
             "${LAYOUT}" layout/memory.tsv "${RED_ROM}"
     COMMENT "Translating the private cartridge to C++" VERBATIM)
 add_custom_target(translate DEPENDS "${PRIVATE_DIR}/done.stamp")
 add_library(red_program STATIC ${TRANSLATION})
 add_dependencies(red_program translate)
 target_link_libraries(red_program PUBLIC red_core)
+target_include_directories(red_program INTERFACE "${PRIVATE_DIR}")
 if(MSVC)
     target_compile_options(red_program PRIVATE /bigobj /utf-8)
 endif()
@@ -91,6 +90,12 @@ if(BUILD_TESTING)
     target_link_libraries(red_campaign PRIVATE red_program)
     set(CAMPAIGN "${CMAKE_CURRENT_SOURCE_DIR}/tests/campaign.list")
     add_test(NAME campaign_opening COMMAND red_campaign "${CAMPAIGN}" --through opening)
+    add_executable(red_moves tests/moves.cpp)
+    target_link_libraries(red_moves PRIVATE red_program)
+    add_test(NAME moves COMMAND red_moves "${CMAKE_CURRENT_SOURCE_DIR}/tests/opening.txt")
+    add_executable(red_starters tests/starters.cpp)
+    target_link_libraries(red_starters PRIVATE red_program)
+    add_test(NAME starters COMMAND red_starters "${CMAKE_CURRENT_SOURCE_DIR}/tests")
     add_executable(red_link tests/link.cpp)
     target_link_libraries(red_link PRIVATE red_program)
     add_test(NAME cable COMMAND red_link "${CMAKE_CURRENT_SOURCE_DIR}/tests")
@@ -100,6 +105,17 @@ if(BUILD_TESTING)
         add_test(NAME campaign_generated COMMAND red_campaign "${CAMPAIGN}" --exact)
     endif()
     if(RED_REFERENCE_TESTS)
+        add_executable(red_move_reference tests/move_reference.cpp)
+        target_link_libraries(red_move_reference PRIVATE red_program)
+        add_test(NAME reference_moves COMMAND Python3::Interpreter
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/move_reference.py" --rom "${RED_ROM}"
+            --runner "$<TARGET_FILE:red_move_reference>" --exact)
+        foreach(name IN ITEMS squirtle bulbasaur)
+            add_test(NAME reference_${name} COMMAND Python3::Interpreter
+                "${CMAKE_CURRENT_SOURCE_DIR}/tools/reference.py" --rom "${RED_ROM}"
+                --runner "$<TARGET_FILE:red_replay>" --exact
+                --input "${CMAKE_CURRENT_SOURCE_DIR}/tests/${name}.txt")
+        endforeach()
         add_test(NAME reference COMMAND Python3::Interpreter
             "${CMAKE_CURRENT_SOURCE_DIR}/tools/reference.py" --rom "${RED_ROM}"
             --runner "$<TARGET_FILE:red_replay>" --exact --through resume)
@@ -128,9 +144,16 @@ if(RED_BUILD_SDL)
         message(FATAL_ERROR "Install the SDL3 development package, set SDL3_DIR, or enable RED_FETCH_SDL.")
     endif()
     add_executable(pokered WIN32 src/main.cpp)
+    if(WIN32)
+        enable_language(RC)
+        set(icon_rc "${CMAKE_CURRENT_BINARY_DIR}/pokered.rc")
+        file(GENERATE OUTPUT "${icon_rc}" CONTENT "1 ICON \"${PRIVATE_DIR}/pokered.ico\"\n")
+        set_source_files_properties("${icon_rc}" PROPERTIES OBJECT_DEPENDS "${PRIVATE_DIR}/pokered.ico")
+        target_sources(pokered PRIVATE "${icon_rc}")
+    endif()
     target_link_libraries(pokered PRIVATE red_program SDL3::SDL3)
     if(MSVC)
-        target_compile_options(pokered PRIVATE /W4 /utf-8 /permissive-)
+        target_compile_options(pokered PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:/W4;/utf-8;/permissive->")
     endif()
     if(WIN32 AND TARGET SDL3::SDL3-shared)
         add_custom_command(TARGET pokered POST_BUILD

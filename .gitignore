@@ -3,9 +3,10 @@
 /out/
 /generated/
 translated/
+app_icon.hpp
 _deps/
 link-test-*/
-controller-test-*/
+controller-*/
 *.sav-*
 *.tmp-*
 *.bak
@@ -20,6 +21,9 @@ controller-test-*/
 **/red_maps
 **/red_species
 **/red_storage
+**/red_moves
+**/red_move_reference
+**/red_starters
 /.cache/
 /.vs/
 CMakeUserPresets.json
@@ -43,6 +47,8 @@ CMakeUserPresets.json
 *.zip
 *.pcm
 *.bmp
+*.png
+*.ico
 *.pgm
 *.srm
 *.bin
@@ -55,5 +61,6 @@ CMakeFiles/
 Testing/
 *.ppm
 *.trace
+*.csv
 __pycache__/
 *.pyc

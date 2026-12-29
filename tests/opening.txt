@@ -61,7 +61,7 @@ down 112
 wait 80
 @ challenge
 b 6 140 6
-@ fight
+@ fight d057=2 d717=176 d715=177 d016=19 cfe7=20
 a 6 100 6
 @ rounds
 a 6 300 6
